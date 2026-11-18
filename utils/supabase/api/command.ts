@@ -25,7 +25,7 @@ export function getCommands(
     .select()
     .order("delivery_datetime", { ascending });
   if (!all)
-    query.filter("delivery_datetime", "gte", new Date().toLocaleDateString());
+    query.filter("delivery_datetime", "gte", new Date().toISOString());
   return query;
 }
 
