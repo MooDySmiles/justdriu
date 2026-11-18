@@ -57,7 +57,7 @@ export function getCommandByOrganizer(
   const query = client.from("command").select().eq("organizer", userid);
 
   if (!all)
-    query.filter("delivery_datetime", "gte", new Date().toLocaleDateString());
+    query.filter("delivery_datetime", "gte", new Date().toISOString());
 
   query.order("delivery_datetime", { ascending });
   return query;
@@ -79,7 +79,7 @@ export async function getCommandByParticipant(
     participants_id: userid,
   });
   if (!all)
-    query.filter("delivery_datetime", "gte", new Date().toLocaleDateString());
+    query.filter("delivery_datetime", "gte", new Date().toISOString());
   return query;
 }
 
@@ -95,7 +95,7 @@ export async function getAllMyCommands(
   userid: string,
   all = true,
 ): Promise<MyCommands> {
-  const org_c = getCommandByOrganizer(client, userid, all);
+  const org_c = getCommandByOrganizer(client, userid, false, all);
   const part_c = getCommandByParticipant(client, userid, all);
   return Promise.all([org_c, part_c]).then(([org_command, part_command]) => {
     return {
