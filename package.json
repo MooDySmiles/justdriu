@@ -18,8 +18,8 @@
   },
   "dependencies": {
     "@iconsauce/core": "2.0.4",
-    "@maggioli-design-system/magma-react": "1.4.1",
-    "@maggioli-design-system/styles": "15.9.0",
+    "@maggioli-design-system/magma-react": "1.12.3",
+    "@maggioli-design-system/styles": "15.11.1",
     "@supabase/ssr": "0.5.2",
     "@supabase/supabase-js": "2.50.0",
     "@t3-oss/env-nextjs": "0.13.11",

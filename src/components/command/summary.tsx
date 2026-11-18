@@ -15,7 +15,7 @@ export function Summary({
   useEffect(() => {
     const selectedDish = Array.from(document.querySelectorAll("mds-input"))
       .filter((input) => input.value && parseInt(input.value) > 0)
-      .map((input) => ({ id: input.id, quantity: parseInt(input.value!) }));
+      .map((input) => ({ id: input.id, quantity: parseInt(input.value) }));
     console.log(selectedDish);
     // TODO order flow: replace the DOM scraping with state lifted from the dish inputs
     // eslint-disable-next-line react-hooks/set-state-in-effect
