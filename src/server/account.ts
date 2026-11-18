@@ -25,7 +25,7 @@ export async function updateUser(
   _: any,
   formData: FormData,
 ) {
-  const client = createClient();
+  const client = await createClient();
 
   const validatedFields = updateUserSchema.safeParse({
     full_name: formData.get("full_name"),

@@ -6,37 +6,26 @@ import { MdsButton, MdsHr, MdsInput, MdsInputSelect, MdsText } from "@maggioli-d
 import { getUserProfile } from "@utils/supabase/api/user";
 import { createClient } from "@utils/supabase/client";
 import Link from "next/link";
-import { useEffect, useState } from "react";
-import { useFormState } from "react-dom";
+import { useActionState, useEffect, useState } from "react";
 import { type Tables } from "types/database";
 
 export default function NewCommandPage() {
   const [user, setUser] = useState<Tables<"profile">>();
   const [foodProviders, setFoodProviders] =
     useState<Tables<"food_provider">[]>();
-  const [state, formAction] = useFormState(saveCommand, { errors: {} });
+  const [state, formAction] = useActionState(saveCommand, { errors: {} });
 
   const today = new Date().toISOString().split("T")[0];
 
-  const client = createClient();
-
-  const retrieveUser = async () => {
-    const { data: user } = await getUserProfile(client);
-
-    if (!user) throw new Error("Unauthorized");
-
-    setUser(user);
-  };
-
-  const retrieveFoodProviders = async () => {
-    const foodProviders = await getFoodProviders();
-
-    setFoodProviders(foodProviders);
-  };
-
   useEffect(() => {
-    void retrieveUser();
-    void retrieveFoodProviders();
+    const client = createClient();
+
+    void getUserProfile(client).then(({ data: user }) => {
+      if (!user) throw new Error("Unauthorized");
+
+      setUser(user);
+    });
+    void getFoodProviders().then(setFoodProviders);
   }, []);
 
   return (

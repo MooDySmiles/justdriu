@@ -6,7 +6,7 @@ import HomeBtn from "./home_btn";
 import { MdsAvatar } from "@maggioli-design-system/magma-react";
 
 export default async function ControlBar() {
-  const client = createClient();
+  const client = await createClient();
 
   const { data: user } = await getUserProfile(client);
 

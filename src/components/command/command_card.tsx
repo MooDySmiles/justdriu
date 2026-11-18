@@ -9,7 +9,7 @@ export default async function CommandCard({
 }: Readonly<{
   command: Tables<"command">;
 }>) {
-  const client = createClient();
+  const client = await createClient();
 
   const { data: user } = await getUserProfile(client);
 

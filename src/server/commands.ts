@@ -8,7 +8,7 @@ import { type Tables } from "types/database";
 import { z } from "zod";
 
 export async function getMyCommands(): Promise<MyCommands> {
-  const client = createClient();
+  const client = await createClient();
 
   const { data: user } = await getUserProfile(client);
 
@@ -21,7 +21,7 @@ export async function getMyCommands(): Promise<MyCommands> {
 export async function getCommand(
   commandId: string,
 ): Promise<Tables<"command">> {
-  const client = createClient();
+  const client = await createClient();
 
   const { data: user } = await getUserProfile(client);
 
@@ -54,7 +54,7 @@ const saveCommandScheme = z.object({
 
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
 export async function saveCommand(_: any, formData: FormData) {
-  const client = createClient();
+  const client = await createClient();
 
   const { data: user } = await getUserProfile(client);
 

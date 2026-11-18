@@ -7,11 +7,12 @@ import { type Tables } from "types/database";
 import { type Functions } from "types/database-functions";
 
 export default async function MenuPage({
-  params: { id: providerid },
+  params,
 }: Readonly<{
-  params: { id: string };
+  params: Promise<{ id: string }>;
 }>) {
-  const client = createClient();
+  const { id: providerid } = await params;
+  const client = await createClient();
   const { data: menu, error } = await getMenu(client, parseInt(providerid));
   const { data: dishType, error: tError } = await getDishTypeForProvider(
     client,

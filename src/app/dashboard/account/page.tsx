@@ -3,7 +3,7 @@ import { createClient } from "@utils/supabase/server";
 import AccountForm from "./_components/account_form";
 
 export default async function Account() {
-  const client = createClient();
+  const client = await createClient();
 
   const { data: user } = await getUserProfile(client);
 

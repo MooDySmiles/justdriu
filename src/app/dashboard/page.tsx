@@ -6,7 +6,7 @@ import { createClient } from "@utils/supabase/server";
 import Link from "next/link";
 
 export default async function DashboardPage() {
-  const client = createClient();
+  const client = await createClient();
   const { organizer, participant, error } = await getMyCommands();
 
   const {data: commands_open, error: allCommandsError} = await getCommands(client, true)

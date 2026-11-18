@@ -17,6 +17,8 @@ export function Summary({
       .filter((input) => input.value && parseInt(input.value) > 0)
       .map((input) => ({ id: input.id, quantity: parseInt(input.value!) }));
     console.log(selectedDish);
+    // TODO order flow: replace the DOM scraping with state lifted from the dish inputs
+    // eslint-disable-next-line react-hooks/set-state-in-effect
     setSelectedDish(selectedDish);
   }, []);
 

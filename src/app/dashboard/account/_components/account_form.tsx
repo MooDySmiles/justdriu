@@ -2,14 +2,14 @@
 
 import { updateUser } from "@/server/account";
 import { MdsButton, MdsInput, MdsText } from "@maggioli-design-system/magma-react";
-import { useFormState } from "react-dom";
+import { useActionState } from "react";
 import { type Tables } from "types/database";
 
 export default function AccountForm({
   user,
 }: Readonly<{ user: Tables<"profile"> }>) {
   const updateUserWithData = updateUser.bind(null, user);
-  const [state, formAction] = useFormState(updateUserWithData, { errors: {} });
+  const [state, formAction] = useActionState(updateUserWithData, { errors: {} });
 
   return (
     <form action={formAction} className="flex flex-col gap-y-400">

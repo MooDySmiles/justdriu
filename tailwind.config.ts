@@ -1,4 +1,3 @@
-/* eslint-disable @typescript-eslint/no-var-requires */
 import { type Config } from "tailwindcss";
 
 export default {
@@ -7,7 +6,6 @@ export default {
     "./node_modules/@maggioli-design-system/**/*.{js,jsx,ts,tsx}",
   ],
   presets: [
-    // eslint-disable-next-line @typescript-eslint/no-require-imports
     require("@maggioli-design-system/styles"),
   ],
   theme: {

@@ -7,11 +7,12 @@ import dayjs from "dayjs";
 import { MdsButton, MdsText } from "@maggioli-design-system/magma-react";
 
 export default async function CommandPage({
-  params: { id: commandId },
+  params,
 }: Readonly<{
-  params: { id: string };
+  params: Promise<{ id: string }>;
 }>) {
-  const client = createClient();
+  const { id: commandId } = await params;
+  const client = await createClient();
 
   const { data: user } = await getUserProfile(client);
 
