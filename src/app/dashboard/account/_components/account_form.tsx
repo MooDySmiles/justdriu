@@ -1,6 +1,7 @@
 "use client";
 
 import { updateUser } from "@/server/account";
+import { MdsButton, MdsInput, MdsText } from "@maggioli-design-system/magma-react";
 import { useFormState } from "react-dom";
 import { type Tables } from "types/database";
 
@@ -14,50 +15,50 @@ export default function AccountForm({
     <form action={formAction} className="flex flex-col gap-y-400">
       <div className="flex flex-col gap-y-200">
         <div className="flex flex-col">
-          <mds-text className="font-semibold">Nome</mds-text>
-          <mds-input
+          <MdsText className="font-semibold">Nome</MdsText>
+          <MdsInput
             type={"text"}
             name="full_name"
             value={user.full_name ?? ""}
           />
           {state.errors.full_name && (
-            <mds-text class="text-status-error">
+            <MdsText className="text-status-error">
               {state.errors.full_name}
-            </mds-text>
+            </MdsText>
           )}
         </div>
         <div className="flex flex-col">
-          <mds-text className="font-semibold">
+          <MdsText className="font-semibold">
             Indirizzo consegna preferito
-          </mds-text>
-          <mds-input
+          </MdsText>
+          <MdsInput
             type={"text"}
             name="preferred_ship_address"
             value={user.preferred_ship_address ?? ""}
           />
           {state.errors.preferred_ship_address && (
-            <mds-text class="text-status-error">
+            <MdsText className="text-status-error">
               {state.errors.preferred_ship_address}
-            </mds-text>
+            </MdsText>
           )}
         </div>
         <div className="flex flex-col">
-          <mds-text className="font-semibold">
+          <MdsText className="font-semibold">
             Orario consegna preferito
-          </mds-text>
-          <mds-input
+          </MdsText>
+          <MdsInput
             type={"time"}
             name="preferred_ship_hour"
             value={user.preferred_ship_hour?.substring(0,5) ?? ""}
           />
           {state.errors.preferred_ship_hour && (
-            <mds-text class="text-status-error">
+            <MdsText className="text-status-error">
               {state.errors.preferred_ship_hour}
-            </mds-text>
+            </MdsText>
           )}
         </div>
       </div>
-      <mds-button class="self-end">Salva</mds-button>
+      <MdsButton className="self-end">Salva</MdsButton>
     </form>
   );
 }

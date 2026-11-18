@@ -1,5 +1,6 @@
 import DishPage from "@/components/command/dish_page";
 import { Summary } from "@/components/command/summary";
+import { MdsTab, MdsTabItem, MdsText } from "@maggioli-design-system/magma-react";
 import { getDishTypeForProvider, getMenu } from "@utils/supabase/api/menu";
 import { createClient } from "@utils/supabase/server";
 import { type Tables } from "types/database";
@@ -24,17 +25,17 @@ export default async function MenuPage({
   return (
     <>
       <div className="flex justify-between">
-        <mds-text typography="h2">Menu</mds-text>
+        <MdsText typography="h2">Menu</MdsText>
         <Summary dishs={menu}></Summary>
       </div>
 
       {!tError ? (
-        <mds-tab>
+        <MdsTab>
           {dishType.map((type, index) => {
             return (
-              <mds-tab-item key={type.id} id={type.id.toString()} selected={index===0}>
+              <MdsTabItem key={type.id} id={type.id.toString()} selected={index===0}>
                 {type.type}
-              </mds-tab-item>
+              </MdsTabItem>
             );
           })}
           {!error ? (
@@ -48,7 +49,7 @@ export default async function MenuPage({
           ) : (
             <div>Impossibile recuperare i piatti, riprovare più tardi </div>
           )}
-        </mds-tab>
+        </MdsTab>
       ) : (
         <div>Impossibile recuperare i tipi dei piatti, riprovare più tardi</div>
       )}

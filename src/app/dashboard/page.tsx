@@ -1,5 +1,6 @@
 import CommandList from "@/components/command/command_list";
 import { getMyCommands } from "@/server/commands";
+import { MdsIcon } from "@maggioli-design-system/magma-react";
 import { getCommands } from "@utils/supabase/api/command";
 import { createClient } from "@utils/supabase/server";
 import Link from "next/link";
@@ -23,9 +24,9 @@ export default async function DashboardPage() {
       {participant ? <CommandList title="Le comande a cui partecipo" commands={participant}></CommandList> : <></>}
 
       <Link href="/dashboard/command/new">
-        <mds-icon
+        <MdsIcon
           name="mi/outline/loupe"
-          class="absolute aspect-square w-1200 fill-justdriu-07 mobile:bottom-2000 mobile:right-400 tablet:bottom-1000 tablet:right-1000"
+          className="absolute aspect-square w-1200 fill-justdriu-07 mobile:bottom-2000 mobile:right-400 tablet:bottom-1000 tablet:right-1000"
         />
       </Link>
     </>

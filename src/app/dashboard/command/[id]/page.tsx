@@ -4,6 +4,7 @@ import { createClient } from "@utils/supabase/server";
 import Link from "next/link";
 import GenerateTextBtn from "./_components/generate_text_btn";
 import dayjs from "dayjs";
+import { MdsButton, MdsText } from "@maggioli-design-system/magma-react";
 
 export default async function CommandPage({
   params: { id: commandId },
@@ -28,9 +29,9 @@ export default async function CommandPage({
 
   if (!command) {
     return (
-      <mds-text variant={"title"} typography={"h2"} class="text-status-error">
+      <MdsText variant={"title"} typography={"h2"} className="text-status-error">
         Impossibile recuperare dati ordine
-      </mds-text>
+      </MdsText>
     );
   }
 
@@ -38,12 +39,12 @@ export default async function CommandPage({
     <div className="flex h-full flex-col gap-y-600">
       {/* Date and coordinator */}
       <div className="flex flex-col">
-        <mds-text variant={"title"} typography={"h3"}>
+        <MdsText variant={"title"} typography={"h3"}>
           Ordine del {dayjs(command.delivery_datetime).format("DD/MM/YYYY HH:mm")}
-        </mds-text>
-        <mds-text variant={"info"} typography={"label"}>
+        </MdsText>
+        <MdsText variant={"info"} typography={"label"}>
           Coordinatore: {organizer.full_name}
-        </mds-text>
+        </MdsText>
       </div>
       {/* TODO recuperare correttamnete i piatti */}
       {/* Items */}
@@ -52,9 +53,9 @@ export default async function CommandPage({
           return (
             <li key={`${item.name}-${index}`}>
               <div className="flex gap-x-250">
-                <mds-text>{item.name}</mds-text>
+                <MdsText>{item.name}</MdsText>
                 {" - "}
-                <mds-text class="font-semibold">{item.price}€</mds-text>
+                <MdsText class="font-semibold">{item.price}€</MdsText>
               </div>
             </li>
           );
@@ -62,14 +63,14 @@ export default async function CommandPage({
       </ul>
 
       <mds-hr />
-      <mds-text variant={"title"} typography={"h4"} class="self-end">
+      <MdsText variant={"title"} typography={"h4"} class="self-end">
         Totale: {command.items.reduce((acc, item) => acc + item.price, 0)}€
-      </mds-text> */}
+      </MdsText> */}
 
       <div className="flex gap-x-200 self-end">
         {/* TODO this button navigate to add entry to the command (display menu) */}
         <Link href={"../menu/"+command.food_provider_id}>
-          <mds-button>Aggiungi piatto</mds-button>
+          <MdsButton>Aggiungi piatto</MdsButton>
         </Link>
         {/* TODO show this button only when user is the coordinator */}
         {user.id === command.organizer && (

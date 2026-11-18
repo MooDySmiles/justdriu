@@ -3,6 +3,7 @@ import { getUserProfile } from "@utils/supabase/api/user";
 import { createClient } from "@utils/supabase/server";
 import Link from "next/link";
 import HomeBtn from "./home_btn";
+import { MdsAvatar } from "@maggioli-design-system/magma-react";
 
 export default async function ControlBar() {
   const client = createClient();
@@ -17,11 +18,11 @@ export default async function ControlBar() {
       <div className="flex items-center gap-x-400">
         <LogoutBtn />
         <Link href={"/dashboard/account"}>
-          <mds-avatar
+          <MdsAvatar
             src={user?.avatar_url ?? ""}
             initials={user?.full_name?.substring(0, 1)}
-            class="cursor-pointer"
-          ></mds-avatar>
+            className="cursor-pointer"
+          />
         </Link>
       </div>
     </div>

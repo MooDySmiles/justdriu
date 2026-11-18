@@ -6,7 +6,7 @@
 @tailwind utilities;
 
 /* override default color used by components */
-:root {
+/* :root {
   --brand-maggioli-01: var(--justdriu-01);
   --brand-maggioli-02: var(--justdriu-02);
   --brand-maggioli-03: var(--justdriu-03);
@@ -18,4 +18,37 @@
   --brand-maggioli-09: var(--justdriu-09);
   --brand-maggioli-10: var(--justdriu-10);
   --brand-maggioli: var(--justdriu);  
+} */
+
+:root,
+:root.pref-theme-dark {
+
+  --variant-primary-01: var(--justdriu-01);
+  --variant-primary-02: var(--justdriu-02);
+  --variant-primary-03: var(--justdriu-03);
+  --variant-primary-04: var(--justdriu-04);
+  --variant-primary-05: var(--justdriu-05);
+  --variant-primary-06: var(--justdriu-06);
+  --variant-primary-07: var(--justdriu-07);
+  --variant-primary-08: var(--justdriu-08);
+  --variant-primary-09: var(--justdriu-09);
+  --variant-primary-10: var(--justdriu-10);
+  --variant-primary: var(--justdriu);  
+}
+
+@media (prefers-color-scheme: dark) {
+  :root.pref-theme-system {
+
+    --variant-primary-01: var(--justdriu-01);
+    --variant-primary-02: var(--justdriu-02);
+    --variant-primary-03: var(--justdriu-03);
+    --variant-primary-04: var(--justdriu-04);
+    --variant-primary-05: var(--justdriu-05);
+    --variant-primary-06: var(--justdriu-06);
+    --variant-primary-07: var(--justdriu-07);
+    --variant-primary-08: var(--justdriu-08);
+    --variant-primary-09: var(--justdriu-09);
+    --variant-primary-10: var(--justdriu-10);
+    --variant-primary: var(--justdriu);  
+  }
 }

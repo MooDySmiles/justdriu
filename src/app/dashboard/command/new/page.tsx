@@ -2,6 +2,7 @@
 
 import { saveCommand } from "@/server/commands";
 import { getFoodProviders } from "@/server/food_provider";
+import { MdsButton, MdsHr, MdsInput, MdsInputSelect, MdsText } from "@maggioli-design-system/magma-react";
 import { getUserProfile } from "@utils/supabase/api/user";
 import { createClient } from "@utils/supabase/client";
 import Link from "next/link";
@@ -40,83 +41,83 @@ export default function NewCommandPage() {
 
   return (
     <form action={formAction} className="flex flex-col gap-y-400">
-      <mds-text variant={"title"} typography={"h3"}>
+      <MdsText variant={"title"} typography={"h3"}>
         Nuovo ordine
-      </mds-text>
+      </MdsText>
       <div className="flex flex-col gap-200">
         <div className="flex flex-col">
-          <mds-text class="font-semibold">Giorno</mds-text>
-          <mds-input
+          <MdsText className="font-semibold">Giorno</MdsText>
+          <MdsInput
             type={"date"}
             name="commandDate"
             min={today}
             value={today}
           />
           {state.errors.commandDate && (
-            <mds-text class="text-status-error">
+            <MdsText className="text-status-error">
               {state.errors.commandDate}
-            </mds-text>
+            </MdsText>
           )}
         </div>
         <div className="flex flex-col">
-          <mds-text class="font-semibold">Esercente</mds-text>
-          <mds-input-select name="commandFoodProvider">
+          <MdsText className="font-semibold">Esercente</MdsText>
+          <MdsInputSelect name="commandFoodProvider">
             {foodProviders?.map((foodProvider) => (
               <option key={foodProvider.id} value={foodProvider.id}>
                 {foodProvider.name}
               </option>
             ))}
-          </mds-input-select>
+          </MdsInputSelect>
           {state.errors.commandFoodProvider && (
-            <mds-text class="text-status-error">
+            <MdsText className="text-status-error">
               {state.errors.commandFoodProvider}
-            </mds-text>
+            </MdsText>
           )}
         </div>
         <div className="flex flex-col">
-          <mds-text class="font-semibold">Orario consegna</mds-text>
-          <mds-input
+          <MdsText className="font-semibold">Orario consegna</MdsText>
+          <MdsInput
             type={"time"}
             name="commandTime"
             value={user?.preferred_ship_hour?.substring(0, 5) ?? "13:00"}
           />
           {state.errors.commandTime && (
-            <mds-text class="text-status-error">
+            <MdsText className="text-status-error">
               {state.errors.commandTime}
-            </mds-text>
+            </MdsText>
           )}
         </div>
         <div className="flex flex-col">
-          <mds-text class="font-semibold">Indirizzo consegna</mds-text>
-          <mds-input
+          <MdsText className="font-semibold">Indirizzo consegna</MdsText>
+          <MdsInput
             type={"text"}
             name="commandAddress"
             value={user?.preferred_ship_address ?? ""}
           />
           {state.errors.commandAddress && (
-            <mds-text class="text-status-error">
+            <MdsText className="text-status-error">
               {state.errors.commandAddress}
-            </mds-text>
+            </MdsText>
           )}
         </div>
         <div className="flex flex-col">
-          <mds-text class="font-semibold">Scadenza</mds-text>
-          <mds-input type={"time"} name="endHour" value="11:30" />
+          <MdsText className="font-semibold">Scadenza</MdsText>
+          <MdsInput type={"time"} name="endHour" value="11:30" />
           {state.errors.endHour && (
-            <mds-text class="text-status-error">
+            <MdsText className="text-status-error">
               {state.errors.endHour}
-            </mds-text>
+            </MdsText>
           )}
         </div>
       </div>
-      <mds-hr />
+      <MdsHr />
       <div className="flex gap-x-400 self-end">
         <Link href={"/dashboard"}>
-          <mds-button class="bg-tone-grey-05" type={"button"}>
+          <MdsButton className="bg-tone-grey-05" type={"button"}>
             Annulla
-          </mds-button>
+          </MdsButton>
         </Link>
-        <mds-button>Salva</mds-button>
+        <MdsButton>Salva</MdsButton>
       </div>
     </form>
   );

@@ -1,3 +1,4 @@
+import { MdsCard, MdsCardContent, MdsIcon, MdsText } from "@maggioli-design-system/magma-react";
 import { getUserProfile } from "@utils/supabase/api/user";
 import { createClient } from "@utils/supabase/server";
 import dayjs from "dayjs";
@@ -5,9 +6,9 @@ import { type Tables } from "types/database";
 
 export default async function CommandCard({
   command,
-}: {
+}: Readonly<{
   command: Tables<"command">;
-}) {
+}>) {
   const client = createClient();
 
   const { data: user } = await getUserProfile(client);
@@ -24,34 +25,34 @@ export default async function CommandCard({
   }
 
   return (
-    <mds-card class="w-5600 bg-tone-neutral-10 mobile:w-4000" autoGrid>
-      <mds-card-content class="flex flex-col items-start justify-between gap-y-300 p-600">
-        <mds-text class="self-center" typography={"h3"} variant={"title"}>
+    <MdsCard className="w-5600 bg-tone-neutral-10 mobile:w-4000" autoGrid>
+      <MdsCardContent className="flex flex-col items-start justify-between gap-y-300 p-600">
+        <MdsText className="self-center" typography={"h3"} variant={"title"}>
           {dayjs(command.delivery_datetime).format("DD/MM/YYYY HH:mm")}
           {/* {new Date(command.delivery_datetime!).toLocaleString("it")} */}
-        </mds-text>
+        </MdsText>
         <div className="flex items-center justify-between gap-x-250">
-          <mds-icon name="mi/outline/pin-drop" />
-          <mds-text variant={"info"} typography={"detail"}>
+          <MdsIcon name="mi/outline/pin-drop" />
+          <MdsText variant={"info"} typography={"detail"}>
             {command.delivery_address}
-          </mds-text>
+          </MdsText>
         </div>
         <div className="flex items-center justify-between gap-x-250">
-          <mds-icon name="mi/outline/sports-score" />
-          <mds-text variant={"info"} typography={"detail"}>
+          <MdsIcon name="mi/outline/sports-score" />
+          <MdsText variant={"info"} typography={"detail"}>
             {dayjs()
               .set("h", parseInt(command.end_hour!.split(":")[0]!))
               .set("m", parseInt(command.end_hour!.split(":")[1]!))
               .format("HH:mm")}
-          </mds-text>
+          </MdsText>
         </div>
         <div className="flex items-center justify-between gap-x-250">
-          <mds-icon name="mi/outline/assignment-ind" />
-          <mds-text variant={"info"} typography={"label"}>
+          <MdsIcon name="mi/outline/assignment-ind" />
+          <MdsText variant={"info"} typography={"label"}>
             {organizer?.full_name}
-          </mds-text>
+          </MdsText>
         </div>
-      </mds-card-content>
-    </mds-card>
+      </MdsCardContent>
+    </MdsCard>
   );
 }

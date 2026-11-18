@@ -8,9 +8,9 @@ import "dayjs/locale/it";
 
 export default function ClientGlobalsWrapper({
   children,
-}: {
+}: Readonly<{
   children: React.ReactNode;
-}) {
+}>) {
   useEffect(() => {
     sessionStorage.setItem("mdsIconSvgPath", `/svg/`);
 

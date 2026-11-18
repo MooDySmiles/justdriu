@@ -1,4 +1,5 @@
 "use client";
+import { MdsButton, MdsModal, MdsTable, MdsTableCell, MdsTableHeader, MdsTableRow, MdsText } from "@maggioli-design-system/magma-react";
 import { Fragment, useEffect, useState } from "react";
 import { type Functions } from "types/database-functions";
 
@@ -37,45 +38,45 @@ export function Summary({
 
   return (
     <Fragment>
-      <mds-button variant="success" onClick={() => setModal(true)}>
+      <MdsButton variant="success" onClick={() => setModal(true)}>
         Procedi all&apos;ordine
-      </mds-button>
+      </MdsButton>
 
-      <mds-modal id="modal_summary" position="center">
+      <MdsModal id="modal_summary" position="center">
         <div slot="window" className="bg-theme-default-07-primary-background p-400 rounded-lg flex flex-col gap-200  min-h-5600">
-          <mds-text>Riepilogo</mds-text>
-          <mds-table class="flex-1">
-            <mds-table-header>
-              <mds-table-cell>Piatto</mds-table-cell>
-              <mds-table-cell>Quantita</mds-table-cell>
-              <mds-table-cell>Prezzo</mds-table-cell>
-            </mds-table-header>
+          <MdsText>Riepilogo</MdsText>
+          <MdsTable className="flex-1">
+            <MdsTableHeader>
+              <MdsTableCell>Piatto</MdsTableCell>
+              <MdsTableCell>Quantita</MdsTableCell>
+              <MdsTableCell>Prezzo</MdsTableCell>
+            </MdsTableHeader>
             {/* {selectedDish.map((current) => {
             const d = dishs?.find((d) => d.dish_id === parseInt(current.id));
             return (
-              <mds-table-row key={current.id}>
-                <mds-table-cell>{d?.name}</mds-table-cell>
-                <mds-table-cell>{current.quantity}</mds-table-cell>
-                <mds-table-cell>{d?.price}</mds-table-cell>
-              </mds-table-row>
+              <MdsTableRow key={current.id}>
+                <MdsTableCell>{d?.name}</MdsTableCell>
+                <MdsTableCell>{current.quantity}</MdsTableCell>
+                <MdsTableCell>{d?.price}</MdsTableCell>
+              </MdsTableRow>
             );
           })} */}
-            <mds-table-row>
-              <mds-table-cell>Totale</mds-table-cell>
-              <mds-table-cell></mds-table-cell>
-              <mds-table-cell>{getTotal()}</mds-table-cell>
-            </mds-table-row>
-          </mds-table>
+            <MdsTableRow>
+              <MdsTableCell>Totale</MdsTableCell>
+              <MdsTableCell></MdsTableCell>
+              <MdsTableCell>{getTotal()}</MdsTableCell>
+            </MdsTableRow>
+          </MdsTable>
           <div className="flex gap-100 justify-between">
-            <mds-button variant="error" onClick={() => setModal(false)}>
+            <MdsButton variant="error" onClick={() => setModal(false)}>
               Annulla
-            </mds-button>
-            <mds-button variant="success" onClick={() => order()}>
+            </MdsButton>
+            <MdsButton variant="success" onClick={() => order()}>
               Conferma Ordine
-            </mds-button>
+            </MdsButton>
           </div>
         </div>
-      </mds-modal>
+      </MdsModal>
     </Fragment>
   );
 }
