@@ -51,9 +51,8 @@ export async function updateUser(
     preferred_ship_hour,
   };
 
-  const { error } = await updateUserProfile(client, _user);
-
-  if (error) throw new Error(error.message);
+  // updateUserProfile uses throwOnError(), so failures surface as exceptions
+  await updateUserProfile(client, _user);
 
   redirect("/dashboard");
 }

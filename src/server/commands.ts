@@ -30,7 +30,7 @@ export async function getCommand(
   const { data: command, error } = await client
     .from("command")
     .select("*")
-    .eq("id", commandId)
+    .eq("id", Number(commandId))
     .limit(1);
 
   if (error) throw new Error(error.message);

@@ -12,5 +12,5 @@ export async function getFoodProviders(): Promise<Tables<"food_provider">[]> {
 
   if (error) throw new Error(error.message);
 
-  return food_providers as Tables<"food_provider">[];
+  return food_providers;
 }
