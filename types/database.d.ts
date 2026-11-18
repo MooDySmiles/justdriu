@@ -36,6 +36,7 @@ export type Database = {
     Tables: {
       command: {
         Row: {
+          contact_phone: string | null
           created_at: string | null
           delivery_address: string | null
           delivery_datetime: string | null
@@ -43,9 +44,13 @@ export type Database = {
           food_provider_id: number | null
           id: number
           organizer: string | null
+          payment_method: Database["public"]["Enums"]["payment_method"]
+          sent_at: string | null
+          status: Database["public"]["Enums"]["command_status"]
           updated_at: string | null
         }
         Insert: {
+          contact_phone?: string | null
           created_at?: string | null
           delivery_address?: string | null
           delivery_datetime?: string | null
@@ -53,9 +58,13 @@ export type Database = {
           food_provider_id?: number | null
           id?: never
           organizer?: string | null
+          payment_method?: Database["public"]["Enums"]["payment_method"]
+          sent_at?: string | null
+          status?: Database["public"]["Enums"]["command_status"]
           updated_at?: string | null
         }
         Update: {
+          contact_phone?: string | null
           created_at?: string | null
           delivery_address?: string | null
           delivery_datetime?: string | null
@@ -63,6 +72,9 @@ export type Database = {
           food_provider_id?: number | null
           id?: never
           organizer?: string | null
+          payment_method?: Database["public"]["Enums"]["payment_method"]
+          sent_at?: string | null
+          status?: Database["public"]["Enums"]["command_status"]
           updated_at?: string | null
         }
         Relationships: [
@@ -192,18 +204,24 @@ export type Database = {
       order: {
         Row: {
           command_id: number | null
+          confirmed: boolean
+          guest_name: string | null
           id: number
           profile_id: string | null
           updated_at: string | null
         }
         Insert: {
           command_id?: number | null
+          confirmed?: boolean
+          guest_name?: string | null
           id?: never
           profile_id?: string | null
           updated_at?: string | null
         }
         Update: {
           command_id?: number | null
+          confirmed?: boolean
+          guest_name?: string | null
           id?: never
           profile_id?: string | null
           updated_at?: string | null
@@ -228,16 +246,19 @@ export type Database = {
       order_dish: {
         Row: {
           dish_id: number
+          note: string | null
           order_id: number
           quantity: number | null
         }
         Insert: {
           dish_id: number
+          note?: string | null
           order_id: number
           quantity?: number | null
         }
         Update: {
           dish_id?: number
+          note?: string | null
           order_id?: number
           quantity?: number | null
         }
@@ -263,6 +284,7 @@ export type Database = {
           avatar_url: string | null
           full_name: string | null
           id: string
+          phone: string | null
           preferred_ship_address: string | null
           preferred_ship_hour: string | null
           updated_at: string | null
@@ -272,6 +294,7 @@ export type Database = {
           avatar_url?: string | null
           full_name?: string | null
           id: string
+          phone?: string | null
           preferred_ship_address?: string | null
           preferred_ship_hour?: string | null
           updated_at?: string | null
@@ -281,6 +304,7 @@ export type Database = {
           avatar_url?: string | null
           full_name?: string | null
           id?: string
+          phone?: string | null
           preferred_ship_address?: string | null
           preferred_ship_hour?: string | null
           updated_at?: string | null
@@ -306,14 +330,18 @@ export type Database = {
           participants_id: string
         }
         Returns: {
+          contact_phone: string | null
+          created_at: string | null
+          delivery_address: string | null
+          delivery_datetime: string | null
+          end_hour: string | null
+          food_provider_id: number | null
           id: number
-          organizer: string
-          food_provider_id: number
-          delivery_datetime: string
-          end_hour: string
-          created_at: string
-          updated_at: string
-          delivery_address: string
+          organizer: string | null
+          payment_method: Database["public"]["Enums"]["payment_method"]
+          sent_at: string | null
+          status: Database["public"]["Enums"]["command_status"]
+          updated_at: string | null
         }[]
       }
       menu: {
@@ -329,9 +357,20 @@ export type Database = {
           price: number
         }[]
       }
+      save_order: {
+        Args: {
+          p_command_id: number
+          p_dishes: Json
+          p_confirmed?: boolean
+          p_order_id?: number
+          p_guest_name?: string
+        }
+        Returns: number
+      }
     }
     Enums: {
-      [_ in never]: never
+      command_status: "open" | "sent"
+      payment_method: "satispay" | "card" | "cash"
     }
     CompositeTypes: {
       [_ in never]: never
