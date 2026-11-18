@@ -109,7 +109,7 @@ returns table (
   "price" float
 )
 as $$
-SELECT d.*, t.type, f.price
+SELECT d.id, d.name, d.description, d.type, t.type, f.price
 FROM
   dish as d
   INNER JOIN dish_type AS t ON d.type = t.id
