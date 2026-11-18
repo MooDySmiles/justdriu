@@ -1,5 +1,7 @@
 import { MdsCard, MdsCardContent, MdsIcon, MdsText } from "@maggioli-design-system/magma-react";
+import { getFoodProvider } from "@utils/supabase/api/food_provider";
 import { getUserProfile } from "@utils/supabase/api/user";
+import CommandStatusBadge from "./command_status_badge";
 import { createClient } from "@utils/supabase/server";
 import dayjs from "dayjs";
 import { type Tables } from "types/database";
@@ -24,6 +26,10 @@ export default async function CommandCard({
     if (_organizer) organizer = _organizer;
   }
 
+  const { data: foodProvider } = command.food_provider_id
+    ? await getFoodProvider(client, command.food_provider_id)
+    : { data: null };
+
   return (
     <MdsCard className="w-5600 bg-tone-neutral-10 mobile:w-4000" autoGrid>
       <MdsCardContent className="flex flex-col items-start justify-between gap-y-300 p-600">
@@ -31,6 +37,10 @@ export default async function CommandCard({
           {dayjs(command.delivery_datetime).format("DD/MM/YYYY HH:mm")}
           {/* {new Date(command.delivery_datetime!).toLocaleString("it")} */}
         </MdsText>
+        <div className="flex w-full items-center justify-between gap-x-250">
+          <MdsText typography={"h5"}>{foodProvider?.name ?? "Locale"}</MdsText>
+          <CommandStatusBadge status={command.status} />
+        </div>
         <div className="flex items-center justify-between gap-x-250">
           <MdsIcon name="mi/outline/pin-drop" />
           <MdsText variant={"info"} typography={"detail"}>

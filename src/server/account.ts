@@ -17,6 +17,10 @@ const updateUserSchema = z.object({
   preferred_ship_hour: z
     .string()
     .time({ message: "Orario di consegna non è valido" }),
+  phone: z
+    .string()
+    .trim()
+    .regex(/^(\+?[0-9 ]{6,20})?$/, { message: "Telefono non valido" }),
 });
 
 export async function updateUser(
@@ -31,6 +35,7 @@ export async function updateUser(
     full_name: formData.get("full_name"),
     preferred_ship_address: formData.get("preferred_ship_address"),
     preferred_ship_hour: `${formData.get("preferred_ship_hour") as string}:00`,
+    phone: formData.get("phone") ?? "",
   });
 
   if (!validatedFields.success) {
@@ -44,11 +49,13 @@ export async function updateUser(
     "preferred_ship_address",
   ) as string;
   const preferred_ship_hour = formData.get("preferred_ship_hour") as string;
+  const phone = validatedFields.data.phone || null;
   const _user = {
     ...cloneDeep(user),
     full_name,
     preferred_ship_address,
     preferred_ship_hour,
+    phone,
   };
 
   // updateUserProfile uses throwOnError(), so failures surface as exceptions

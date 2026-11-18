@@ -1,5 +1,5 @@
 import { type PostgrestError } from "@supabase/supabase-js";
-import { type Tables, type TablesInsert } from "types/database";
+import { type Enums, type Tables, type TablesInsert } from "types/database";
 import { type JustDriuClient } from "../client";
 
 export type MyCommands = {
@@ -9,24 +9,55 @@ export type MyCommands = {
 };
 
 /**
- *
  * @param client
- * @param ascending ascending order
- * @param all if true select all commands, if false select only open commands
- * @returns
+ * @param since ISO timestamp, commands delivered before it are excluded
+ * @returns commands delivered from `since` on, the closest first
  */
-export function getCommands(
-  client: JustDriuClient,
-  ascending = false,
-  all = false,
-) {
-  const query = client
+export function getCommandsSince(client: JustDriuClient, since: string) {
+  return client
     .from("command")
     .select()
-    .order("delivery_datetime", { ascending });
-  if (!all)
-    query.filter("delivery_datetime", "gte", new Date().toISOString());
-  return query;
+    .gte("delivery_datetime", since)
+    .order("delivery_datetime", { ascending: true });
+}
+
+/**
+ * @returns the command with name and address of its food provider
+ */
+export function getCommandWithProvider(client: JustDriuClient, id: number) {
+  return client
+    .from("command")
+    .select("*, food_provider (name, address)")
+    .eq("id", id)
+    .maybeSingle();
+}
+
+/**
+ * Only the organizer can change the status (row level security).
+ * @returns the updated rows, empty when the user is not the organizer
+ */
+export function updateCommandStatus(
+  client: JustDriuClient,
+  id: number,
+  status: Enums<"command_status">,
+) {
+  return client
+    .from("command")
+    .update({
+      status,
+      sent_at: status === "sent" ? new Date().toISOString() : null,
+      updated_at: new Date().toISOString(),
+    })
+    .eq("id", id)
+    .select("id");
+}
+
+/**
+ * Only the organizer can delete a command (row level security); its orders are deleted in cascade.
+ * @returns the deleted rows, empty when the user is not the organizer
+ */
+export function deleteCommand(client: JustDriuClient, id: number) {
+  return client.from("command").delete().eq("id", id).select("id");
 }
 
 export function getCommand(

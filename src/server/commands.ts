@@ -1,8 +1,15 @@
 "use server";
 
-import { getAllMyCommands, newCommand, type MyCommands } from "@utils/supabase/api/command";
+import {
+  deleteCommand,
+  getAllMyCommands,
+  newCommand,
+  updateCommandStatus,
+  type MyCommands,
+} from "@utils/supabase/api/command";
 import { getUserProfile } from "@utils/supabase/api/user";
 import { createClient } from "@utils/supabase/server";
+import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { type Tables } from "types/database";
 import { z } from "zod";
@@ -50,6 +57,13 @@ const saveCommandScheme = z.object({
   }),
   commandFoodProvider: z.string().min(1, {message: 'Selezionare un ristorante'}),
   endHour: z.string().time({ message: "Scadenza non è valido" }),
+  paymentMethod: z.enum(["satispay", "card", "cash"], {
+    message: "Selezionare un metodo di pagamento",
+  }),
+  contactPhone: z
+    .string()
+    .trim()
+    .regex(/^\+?[0-9 ]{6,20}$/, { message: "Telefono non valido" }),
 });
 
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
@@ -66,6 +80,8 @@ export async function saveCommand(_: any, formData: FormData) {
     commandAddress: formData.get("commandAddress"),
     commandFoodProvider: formData.get('commandFoodProvider'),
     endHour: `${formData.get("endHour") as string}:00`,
+    paymentMethod: formData.get("paymentMethod"),
+    contactPhone: formData.get("contactPhone"),
   });
 
   if (!validatedFields.success) {
@@ -73,6 +89,9 @@ export async function saveCommand(_: any, formData: FormData) {
       errors: validatedFields.error.flatten().fieldErrors,
     };
   }
+
+  const { paymentMethod: payment_method, contactPhone: contact_phone } =
+    validatedFields.data;
 
   const organizer = user.id;
   const food_provider_id = parseInt(formData.get("commandFoodProvider") as string);
@@ -92,10 +111,50 @@ export async function saveCommand(_: any, formData: FormData) {
       updated_at: createdUpdatedAt,
       delivery_datetime,
       end_hour,
+      payment_method,
+      contact_phone,
     },
   );
 
   if (error) throw new Error(error.message);
 
   redirect(`/dashboard/command/${newC[0]?.id}`);
+}
+
+type CommandActionResult = { error: string } | undefined;
+
+/** Marks the command as sent to the food provider: choices are locked. */
+export async function markCommandSent(commandId: number): Promise<CommandActionResult> {
+  return setCommandStatus(commandId, "sent");
+}
+
+/** Unlocks the choices of a command already marked as sent. */
+export async function reopenCommand(commandId: number): Promise<CommandActionResult> {
+  return setCommandStatus(commandId, "open");
+}
+
+async function setCommandStatus(
+  commandId: number,
+  status: "open" | "sent",
+): Promise<CommandActionResult> {
+  const client = await createClient();
+  const { data, error } = await updateCommandStatus(client, commandId, status);
+
+  if (error) return { error: error.message };
+  if (!data?.length) return { error: "Solo chi ha aperto la comanda può cambiarne lo stato" };
+
+  revalidatePath(`/dashboard/command/${commandId}`);
+  revalidatePath("/dashboard");
+}
+
+/** Deletes the command and every order in it. */
+export async function removeCommand(commandId: number): Promise<CommandActionResult> {
+  const client = await createClient();
+  const { data, error } = await deleteCommand(client, commandId);
+
+  if (error) return { error: error.message };
+  if (!data?.length) return { error: "Solo chi ha aperto la comanda può eliminarla" };
+
+  revalidatePath("/dashboard");
+  redirect("/dashboard");
 }

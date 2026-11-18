@@ -41,6 +41,7 @@ export async function updateUserProfile(
     .update({
       avatar_url: data.avatar_url ?? null,
       full_name: data.full_name ?? null,
+      phone: data.phone ?? null,
       preferred_ship_address: data.preferred_ship_address ?? null,
       preferred_ship_hour: data.preferred_ship_hour ?? null,
       updated_at: new Date().toISOString(),

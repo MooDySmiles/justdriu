@@ -57,6 +57,17 @@ export default function AccountForm({
             </MdsText>
           )}
         </div>
+        <div className="flex flex-col">
+          <MdsText className="font-semibold">Telefono</MdsText>
+          <MdsInput type={"tel"} name="phone" value={user.phone ?? ""} />
+          <MdsText variant={"info"} typography={"detail"}>
+            Proposto quando apri una comanda: finisce nel messaggio per il
+            locale.
+          </MdsText>
+          {state.errors.phone && (
+            <MdsText className="text-status-error">{state.errors.phone}</MdsText>
+          )}
+        </div>
       </div>
       <MdsButton className="self-end">Salva</MdsButton>
     </form>

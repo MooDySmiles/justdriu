@@ -2,6 +2,7 @@
 
 import { saveCommand } from "@/server/commands";
 import { getFoodProviders } from "@/server/food_provider";
+import { PAYMENT_LABELS } from "@/utils/command_message";
 import { MdsButton, MdsHr, MdsInput, MdsInputSelect, MdsText } from "@maggioli-design-system/magma-react";
 import { getUserProfile } from "@utils/supabase/api/user";
 import { createClient } from "@utils/supabase/client";
@@ -86,6 +87,34 @@ export default function NewCommandPage() {
           {state.errors.commandAddress && (
             <MdsText className="text-status-error">
               {state.errors.commandAddress}
+            </MdsText>
+          )}
+        </div>
+        <div className="flex flex-col">
+          <MdsText className="font-semibold">Pagamento</MdsText>
+          <MdsInputSelect name="paymentMethod">
+            {Object.entries(PAYMENT_LABELS).map(([value, label]) => (
+              <option key={value} value={value}>
+                {label}
+              </option>
+            ))}
+          </MdsInputSelect>
+          {state.errors.paymentMethod && (
+            <MdsText className="text-status-error">
+              {state.errors.paymentMethod}
+            </MdsText>
+          )}
+        </div>
+        <div className="flex flex-col">
+          <MdsText className="font-semibold">Telefono per il locale</MdsText>
+          <MdsInput type={"tel"} name="contactPhone" value={user?.phone ?? ""} />
+          <MdsText variant={"info"} typography={"detail"}>
+            Finisce nel messaggio per il locale ed è visibile ai colleghi della
+            comanda.
+          </MdsText>
+          {state.errors.contactPhone && (
+            <MdsText className="text-status-error">
+              {state.errors.contactPhone}
             </MdsText>
           )}
         </div>
