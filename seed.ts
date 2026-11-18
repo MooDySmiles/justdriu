@@ -7,6 +7,7 @@
 import { createSeedClient } from "@snaplet/seed";
 import { createClient } from "@supabase/supabase-js";
 import { copycat } from "@snaplet/copycat";
+import postgres from "postgres";
 import { type Tables } from "./types/database";
 
 // workaround per il problema che vengono generati timestamp se il tipo di dato nel db è timetz
@@ -22,7 +23,12 @@ const main = async () => {
         data: { preferred_ship_hour: time },
       },
       command: {
-        data: { end_hour: time },
+        data: {
+          end_hour: time,
+          status: "open",
+          sent_at: null,
+          contact_phone: (ctx) => copycat.phoneNumber(ctx.seed),
+        },
       },
       food_provider: {
         data: {
@@ -66,36 +72,44 @@ const main = async () => {
       user_name: profile.username,
     })) ?? [];
 
-  const { food_provider } = await seed.food_provider((x) => x(2));
-  const { dish_type } = await seed.dish_type((x) => x(5));
-  const { dish } = await seed.dish((x) => x(10), {
-    connect: { dish_type },
-  });
+  // Menù reale della Piadineria Amarcord, lo stesso file si può caricare a mano con psql
+  const sql = postgres("postgresql://postgres:postgres@localhost:54322/postgres");
+  await sql.file("supabase/seeds/amarcord_menu.sql");
+  const food_provider = await sql<Tables<"food_provider">[]>`select * from food_provider`;
+  const dish = await sql<Tables<"dish">[]>`select * from dish order by id`;
+  await sql.end();
 
-  await seed.food_provider_dish((x) => x(14), {
-    connect: {
-      dish,
-      food_provider,
-    },
-  });
   const { command } = await seed.command((x) => x(3), {
     connect: {
       profile,
       food_provider,
     },
   });
-  const { order } = await seed.order((x) => x(10), {
-    connect: {
-      profile,
-      command,
-    },
-  });
-  await seed.order_dish((x) => x(10), {
-    connect: {
-      order,
-      dish,
-    },
-  });
+
+  // un ordine per persona in ogni comanda (indice univoco su command_id, profile_id)
+  const { order } = await seed.order(
+    command.flatMap((c, commandIndex) =>
+      profile
+        .filter((_, profileIndex) => (profileIndex + commandIndex) % 2 === 0)
+        .map((p) => ({
+          command_id: c.id,
+          profile_id: p.id,
+          guest_name: null,
+          confirmed: false,
+        })),
+    ),
+  );
+  // due piatti diversi per ordine
+  await seed.order_dish(
+    order.flatMap((o, orderIndex) =>
+      [orderIndex * 7, orderIndex * 7 + 3].map((position, lineIndex) => ({
+        order_id: o.id,
+        dish_id: dish[position % dish.length]!.id,
+        quantity: lineIndex + 1,
+        note: null,
+      })),
+    ),
+  );
 
   process.exit();
 };
