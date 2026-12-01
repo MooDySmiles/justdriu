@@ -89,7 +89,7 @@ export default function CommandMessage({
       <MdsText variant={"title"} typography={"h4"}>
         Messaggio per il locale
       </MdsText>
-      <div className="whitespace-pre-wrap rounded-lg bg-tone-neutral-09 p-400">
+      <div className="whitespace-pre-wrap rounded-lg bg-tone-neutral-09 p-400 font-info">
         {message}
       </div>
       <MdsInputSwitch

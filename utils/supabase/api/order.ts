@@ -14,11 +14,15 @@ const ORDER_COLUMNS =
  * @returns every order of a command, with the profile who placed it and its dishes
  */
 export function getCommandOrders(client: JustDriuClient, commandId: number) {
-  return client
-    .from("order")
-    .select(ORDER_COLUMNS)
-    .eq("command_id", commandId)
-    .order("id");
+  return (
+    client
+      .from("order")
+      .select(ORDER_COLUMNS)
+      .eq("command_id", commandId)
+      .order("id")
+      // stable order of the dishes, so summary and message don't reshuffle on refresh
+      .order("dish_id", { referencedTable: "order_dish" })
+  );
 }
 
 export type CommandOrder = NonNullable<
