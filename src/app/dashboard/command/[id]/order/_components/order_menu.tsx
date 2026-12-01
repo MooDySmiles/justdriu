@@ -1,12 +1,12 @@
 "use client";
 
+import Notice from "@/components/notice";
 import { saveOrder } from "@/server/orders";
 import { formatEuro } from "@/utils/command_message";
 import { inputText } from "@/utils/mds_input";
 import {
   MdsBadge,
   MdsButton,
-  MdsHr,
   MdsInput,
   MdsModal,
   MdsText,
@@ -39,6 +39,9 @@ function Stepper({
   if (quantity === 0) {
     return (
       <MdsButton
+        className="shrink-0"
+        variant="secondary"
+        tone="weak"
         icon="mi/baseline/add"
         aria-label={`Aggiungi ${label}`}
         onClick={() => onChange(1)}
@@ -46,10 +49,10 @@ function Stepper({
     );
   }
   return (
-    <div className="flex items-center gap-x-200">
+    <div className="flex shrink-0 items-center gap-x-100 rounded-full bg-accent-surface-subtle p-50">
       <MdsButton
+        tone="text"
         icon="mi/baseline/remove"
-        variant="light"
         aria-label={`Togli ${label}`}
         onClick={() => onChange(-1)}
       />
@@ -57,10 +60,73 @@ function Stepper({
         {quantity}
       </MdsText>
       <MdsButton
+        tone="text"
         icon="mi/baseline/add"
         aria-label={`Aggiungi un altro ${label}`}
         onClick={() => onChange(1)}
       />
+    </div>
+  );
+}
+
+/**
+ * Filters of the menu by category. On a phone they scroll sideways, faded at the
+ * edges where they continue; from the tablet up they wrap, all in sight.
+ */
+function CategoryChips({
+  categories,
+  selected,
+  chosen,
+  onSelect,
+}: Readonly<{
+  categories: Category[];
+  /** undefined while searching, which looks in every category */
+  selected: number | null | undefined;
+  /** dishes chosen by category */
+  chosen: Map<number, number>;
+  onSelect: (category: number | null) => void;
+}>) {
+  const chips = [{ id: null, name: "Tutto" }, ...categories];
+
+  return (
+    <div
+      role="group"
+      aria-label="Categorie del menù"
+      className="-mx-400 flex scroll-px-400 [scrollbar-width:none] gap-200 overflow-x-auto [mask-image:linear-gradient(to_right,transparent,black_1rem,black_calc(100%_-_1rem),transparent)] px-400 py-50 tablet:mx-0 tablet:flex-wrap tablet:[mask-image:none] tablet:px-0 [&::-webkit-scrollbar]:hidden"
+    >
+      {chips.map((chip) => {
+        const active = chip.id === selected;
+        const count = chip.id === null ? 0 : (chosen.get(chip.id) ?? 0);
+        return (
+          <button
+            key={chip.id ?? "all"}
+            type="button"
+            aria-pressed={active}
+            onClick={(event) => {
+              onSelect(chip.id);
+              event.currentTarget.scrollIntoView({
+                behavior: "smooth",
+                block: "nearest",
+                inline: "nearest",
+              });
+            }}
+            // relative: keeps the sr-only text inside the scrolling row, otherwise it widens the page
+            className={`relative flex shrink-0 cursor-pointer items-center gap-x-100 rounded-full border border-solid px-300 py-100 font-info text-size-info-detail font-semibold whitespace-nowrap transition-colors ${
+              active
+                ? "border-accent-emphasis bg-accent-emphasis text-accent-on-emphasis"
+                : "border-border-muted bg-wash-soft text-fg-default hover:border-accent-border hover:bg-accent-surface-subtle"
+            }`}
+          >
+            {chip.name}
+            {count > 0 && (
+              <span className="min-w-[1.25rem] rounded-full bg-variant-secondary-09 px-100 text-center text-size-info-label leading-[1.25rem] text-variant-secondary-01">
+                {count}
+                <span className="sr-only"> scelti</span>
+              </span>
+            )}
+          </button>
+        );
+      })}
     </div>
   );
 }
@@ -108,7 +174,7 @@ export default function OrderMenu({
     }
     // categories with dishes of the day first, then in menu order
     const hasSpecials = (group: Category) =>
-      group.dishes.some((dish) => dish.available_on !== null);
+      group.dishes.some((dish) => dish.daily);
     return Array.from(byType.values()).sort(
       (a, b) => Number(hasSpecials(b)) - Number(hasSpecials(a)) || a.id - b.id,
     );
@@ -166,6 +232,13 @@ export default function OrderMenu({
     });
   }
 
+  const chosen = new Map<number, number>();
+  for (const line of lines) {
+    const type = dishes.get(line.dishId)?.type_id;
+    if (type !== undefined)
+      chosen.set(type, (chosen.get(type) ?? 0) + line.quantity);
+  }
+
   const count = lines.reduce((sum, line) => sum + line.quantity, 0);
   const total = lines.reduce(
     (sum, line) => sum + (dishes.get(line.dishId)?.price ?? 0) * line.quantity,
@@ -177,19 +250,19 @@ export default function OrderMenu({
   return (
     <div className="flex flex-col gap-y-400">
       {locked ? (
-        <MdsText>{lockedReason}</MdsText>
+        <Notice>{lockedReason}</Notice>
       ) : (
         <>
           {guestName && (
-            <MdsText>
+            <Notice>
               Stai ordinando per <strong>{guestName}</strong>.
-            </MdsText>
+            </Notice>
           )}
           {initialConfirmed && (
-            <MdsText variant={"info"} typography={"detail"}>
+            <Notice>
               Hai già confermato: puoi cambiare le scelte finché la comanda è
               aperta.
-            </MdsText>
+            </Notice>
           )}
         </>
       )}
@@ -202,27 +275,16 @@ export default function OrderMenu({
         onMdsInputChange={(event) => setSearch(inputText(event))}
       />
 
-      <div className="flex gap-x-200 overflow-x-auto pb-100">
-        <MdsButton
-          className="shrink-0"
-          size="sm"
-          tone={category === null ? "strong" : "weak"}
-          onClick={() => setCategory(null)}
-        >
-          Tutto
-        </MdsButton>
-        {categories.map((group) => (
-          <MdsButton
-            key={group.id}
-            className="shrink-0"
-            size="sm"
-            tone={category === group.id ? "strong" : "weak"}
-            onClick={() => setCategory(group.id)}
-          >
-            {group.name}
-          </MdsButton>
-        ))}
-      </div>
+      <CategoryChips
+        categories={categories}
+        selected={query ? undefined : category}
+        chosen={chosen}
+        onSelect={(id) => {
+          // a category ends the search, otherwise choosing it would show nothing new
+          setCategory(id);
+          setSearch("");
+        }}
+      />
 
       {visible.length === 0 && (
         <MdsText variant={"info"}>
@@ -231,17 +293,20 @@ export default function OrderMenu({
       )}
 
       {visible.map((group) => (
-        <section key={group.id} className="flex flex-col gap-y-200">
-          <MdsText variant={"title"} typography={"h5"}>
+        <section key={group.id} className="flex flex-col">
+          <MdsText variant={"title"} typography={"h5"} className="pt-200">
             {group.name}
           </MdsText>
           {group.dishes.map((dish) => (
-            <div key={dish.dish_id} className="flex flex-col gap-y-200">
+            <div
+              key={dish.dish_id}
+              className="border-0 border-b border-solid border-border-muted py-300"
+            >
               <div className="flex items-center justify-between gap-x-400">
                 <div className="flex flex-col">
                   <div className="flex items-center gap-x-200">
                     <MdsText className="font-semibold">{dish.name}</MdsText>
-                    {dish.available_on && (
+                    {dish.daily && (
                       <MdsBadge variant="orange">Del giorno</MdsBadge>
                     )}
                   </div>
@@ -262,7 +327,6 @@ export default function OrderMenu({
                   />
                 )}
               </div>
-              <MdsHr />
             </div>
           ))}
         </section>
@@ -274,7 +338,8 @@ export default function OrderMenu({
       </MdsText>
 
       {!locked && (count > 0 || hadDishes) && (
-        <div className="sticky bottom-0 flex items-center justify-between gap-x-400 rounded-lg bg-tone-neutral-09 p-400">
+        // stays on top of the menu while scrolling, like the tabs
+        <div className="sticky bottom-0 z-10 -mx-400 flex items-center justify-between gap-x-400 bg-surface-overlay px-400 py-300 shadow-md-up tablet:bottom-200 tablet:rounded-md">
           <div className="flex flex-col">
             <MdsText className="font-semibold">{title}</MdsText>
             <MdsText variant={"info"} typography={"detail"}>
@@ -283,20 +348,23 @@ export default function OrderMenu({
                 : `${count} ${count === 1 ? "piatto" : "piatti"}, ${formatEuro(total)}`}
             </MdsText>
           </div>
-          <MdsButton onClick={() => setReviewing(true)}>
-            Rivedi e conferma
-          </MdsButton>
+          <MdsButton
+            onClick={() => setReviewing(true)}
+            label="Rivedi e conferma"
+          />
         </div>
       )}
 
       <MdsModal
         opened={reviewing}
-        position="center"
+        position="bottom"
         onMdsModalClose={() => setReviewing(false)}
       >
+        {/* role is also set by mds-modal: in the markup it avoids a hydration mismatch */}
         <div
           slot="window"
-          className="flex max-h-[85vh] w-full max-w-[40rem] flex-col gap-y-300 overflow-auto rounded-lg bg-theme-default-07-primary-background p-600"
+          role="dialog"
+          className="box-border flex max-h-[85vh] w-full max-w-[47.5rem] flex-col gap-y-300 overflow-auto rounded-t-lg bg-surface-overlay p-600"
         >
           <div className="flex items-center justify-between">
             <MdsText variant={"title"} typography={"h4"}>
@@ -306,9 +374,8 @@ export default function OrderMenu({
               variant="light"
               size="sm"
               onClick={() => setReviewing(false)}
-            >
-              Chiudi
-            </MdsButton>
+              label="Chiudi"
+            />
           </div>
 
           {lines.length === 0 && (
@@ -321,7 +388,10 @@ export default function OrderMenu({
           {lines.map((line) => {
             const dish = dishes.get(line.dishId);
             return (
-              <div key={line.dishId} className="flex flex-col gap-y-200">
+              <div
+                key={line.dishId}
+                className="flex flex-col gap-y-200 border-0 border-b border-solid border-border-muted pb-300"
+              >
                 <div className="flex items-center justify-between gap-x-400">
                   <div className="flex flex-col">
                     <MdsText className="font-semibold">{dish?.name}</MdsText>
@@ -344,7 +414,6 @@ export default function OrderMenu({
                     changeNote(line.dishId, inputText(event))
                   }
                 />
-                <MdsHr />
               </div>
             );
           })}
@@ -365,16 +434,15 @@ export default function OrderMenu({
                   variant="light"
                   disabled={saving}
                   onClick={() => save(false)}
-                >
-                  Salva senza confermare
-                </MdsButton>
+                  label="Salva senza confermare"
+                />
                 <MdsButton
-                  variant="success"
+                  variant="secondary"
+                  tone="weak"
                   disabled={saving}
                   onClick={() => save(true)}
-                >
-                  Ho scelto, conferma
-                </MdsButton>
+                  label="Ho scelto, conferma"
+                />
               </>
             ) : (
               hadDishes && (
@@ -382,16 +450,15 @@ export default function OrderMenu({
                   variant="error"
                   disabled={saving}
                   onClick={() => save(false)}
-                >
-                  Elimina l&apos;ordine
-                </MdsButton>
+                  label="Elimina l'ordine"
+                />
               )
             )}
           </div>
           <MdsText variant={"info"} typography={"detail"}>
             Confermando, chi ha aperto la comanda vede che hai finito.
           </MdsText>
-          {error && <MdsText className="text-status-error">{error}</MdsText>}
+          {error && <MdsText className="text-danger-fg">{error}</MdsText>}
         </div>
       </MdsModal>
     </div>

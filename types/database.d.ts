@@ -43,6 +43,8 @@ export type Database = {
           end_hour: string | null
           food_provider_id: number | null
           id: number
+          menu_message: string | null
+          menu_message_at: string | null
           organizer: string | null
           payment_method: Database["public"]["Enums"]["payment_method"]
           sent_at: string | null
@@ -57,6 +59,8 @@ export type Database = {
           end_hour?: string | null
           food_provider_id?: number | null
           id?: never
+          menu_message?: string | null
+          menu_message_at?: string | null
           organizer?: string | null
           payment_method?: Database["public"]["Enums"]["payment_method"]
           sent_at?: string | null
@@ -71,6 +75,8 @@ export type Database = {
           end_hour?: string | null
           food_provider_id?: number | null
           id?: never
+          menu_message?: string | null
+          menu_message_at?: string | null
           organizer?: string | null
           payment_method?: Database["public"]["Enums"]["payment_method"]
           sent_at?: string | null
@@ -90,6 +96,39 @@ export type Database = {
             columns: ["organizer"]
             isOneToOne: false
             referencedRelation: "profile"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      command_dish: {
+        Row: {
+          command_id: number
+          dish_id: number
+          price: number
+        }
+        Insert: {
+          command_id: number
+          dish_id: number
+          price: number
+        }
+        Update: {
+          command_id?: number
+          dish_id?: number
+          price?: number
+        }
+        Relationships: [
+          {
+            foreignKeyName: "command_dish_command_id_fkey"
+            columns: ["command_id"]
+            isOneToOne: false
+            referencedRelation: "command"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "command_dish_dish_id_fkey"
+            columns: ["dish_id"]
+            isOneToOne: false
+            referencedRelation: "dish"
             referencedColumns: ["id"]
           },
         ]
@@ -170,19 +209,16 @@ export type Database = {
       }
       food_provider_dish: {
         Row: {
-          available_on: string | null
           dish_id: number
           food_provider_id: number
           price: number | null
         }
         Insert: {
-          available_on?: string | null
           dish_id: number
           food_provider_id: number
           price?: number | null
         }
         Update: {
-          available_on?: string | null
           dish_id?: number
           food_provider_id?: number
           price?: number | null
@@ -346,6 +382,8 @@ export type Database = {
           end_hour: string | null
           food_provider_id: number | null
           id: number
+          menu_message: string | null
+          menu_message_at: string | null
           organizer: string | null
           payment_method: Database["public"]["Enums"]["payment_method"]
           sent_at: string | null
@@ -353,17 +391,30 @@ export type Database = {
           updated_at: string | null
         }[]
       }
+      day_dishes: {
+        Args: {
+          food_provider_id: number
+        }
+        Returns: {
+          dish_id: number
+          name: string
+          description: string
+          price: number
+          last_on: string
+        }[]
+      }
       import_menu: {
         Args: {
           p_command_id: number
           p_items: Json
+          p_message?: string
         }
         Returns: number
       }
       menu: {
         Args: {
           food_provider_id: number
-          on_date?: string
+          command_id?: number
         }
         Returns: {
           dish_id: number
@@ -372,7 +423,7 @@ export type Database = {
           type_id: number
           type: string
           price: number
-          available_on: string
+          daily: boolean
         }[]
       }
       save_order: {

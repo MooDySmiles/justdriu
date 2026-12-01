@@ -1,4 +1,3 @@
-
 :root {
   --justdriu-01: #111f00;
   --justdriu-02: #274900;
@@ -10,10 +9,10 @@
   --justdriu-08: #80f300;
   --justdriu-09: #adff52;
   --justdriu-10: #dcffb5;
-  --justdriu: #88FF03;
+  --justdriu: #88ff03;
 }
 
-:root.pref-theme-dark {
+:root.pref-mode-dark {
   --justdriu-01: #aeff54;
   --justdriu-02: #6ccc00;
   --justdriu-03: #61b900;
@@ -24,11 +23,11 @@
   --justdriu-08: #182e00;
   --justdriu-09: #101f00;
   --justdriu-10: #091100;
-  --justdriu: #88FF03;
+  --justdriu: #88ff03;
 }
 
 @media (prefers-color-scheme: dark) {
-  :root.pref-theme-system {
+  :root.pref-mode-system {
     --justdriu-01: #aeff54;
     --justdriu-02: #6ccc00;
     --justdriu-03: #61b900;
@@ -39,6 +38,6 @@
     --justdriu-08: #182e00;
     --justdriu-09: #101f00;
     --justdriu-10: #091100;
-    --justdriu: #88FF03;
+    --justdriu: #88ff03;
   }
 }

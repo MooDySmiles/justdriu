@@ -1,7 +1,4 @@
-import CommandStatusBadge from "@/components/command/command_status_badge";
 import { appTime, orderDeadline } from "@/utils/date";
-import { MdsText } from "@maggioli-design-system/magma-react";
-import { getCommandWithProvider } from "@utils/supabase/api/command";
 import { getMenu } from "@utils/supabase/api/menu";
 import {
   getMyOrder,
@@ -10,12 +7,13 @@ import {
 } from "@utils/supabase/api/order";
 import { getUserProfile } from "@utils/supabase/api/user";
 import { createClient } from "@utils/supabase/server";
-import Link from "next/link";
 import { notFound } from "next/navigation";
+import ProviderMessage from "../_components/provider_message";
+import { getPageCommand } from "../_lib/data";
 import OrderMenu from "./_components/order_menu";
 
 /**
- * Menu of the food provider of a command, where a user chooses their dishes.
+ * "Scegli" tab: menu of the food provider of a command, where a user chooses their dishes.
  * `?order=<id>` edits an order of the user (their own or one for a guest),
  * `?guest=<name>` starts an order for a colleague without access.
  */
@@ -37,10 +35,7 @@ export default async function OrderPage({
 
   if (!user) throw new Error("Unauthorized");
 
-  const { data: command, error } = await getCommandWithProvider(
-    client,
-    commandId,
-  );
+  const { data: command, error } = await getPageCommand(commandId);
 
   if (error) throw new Error(error.message);
   if (!command?.food_provider_id) notFound();
@@ -62,7 +57,6 @@ export default async function OrderPage({
     order = data;
   }
 
-  const delivery = appTime(command.delivery_datetime ?? undefined);
   const deadline = orderDeadline(command.delivery_datetime, command.end_hour);
 
   let lockedReason: string | null = null;
@@ -71,38 +65,35 @@ export default async function OrderPage({
   else if (deadline?.isBefore(appTime()))
     lockedReason = `Le scelte si sono chiuse alle ${deadline.format("HH:mm")}.`;
 
-  // fixed dishes plus the dishes of the day of the delivery date
+  // the menu of the food provider plus the dishes of the day of this command
   const { data: menu, error: menuError } = await getMenu(
     client,
     command.food_provider_id,
-    delivery.format("YYYY-MM-DD"),
+    commandId,
   );
 
   if (menuError) throw new Error(menuError.message);
 
-  return (
-    <div className="flex flex-col gap-y-400">
-      <div className="flex flex-col gap-y-100">
-        <Link
-          href={`/dashboard/command/${commandId}`}
-          className="text-inherit no-underline"
-        >
-          <MdsText variant={"info"} typography={"detail"}>
-            ← Torna alla comanda
-          </MdsText>
-        </Link>
-        <div className="flex items-center justify-between gap-x-200">
-          <MdsText variant={"title"} typography={"h3"}>
-            {command.food_provider?.name ?? "Menu"}
-          </MdsText>
-          <CommandStatusBadge status={command.status} />
-        </div>
-        <MdsText variant={"info"} typography={"label"}>
-          Consegna alle {delivery.format("HH:mm")}, {command.delivery_address}
-          {deadline ? ` · Scelte entro le ${deadline.format("HH:mm")}` : ""}
-        </MdsText>
-      </div>
+  // who shared the message of the food provider: the organizer
+  const isOrganizer = command.organizer === user.id;
+  const organizer =
+    command.menu_message && command.organizer && !isOrganizer
+      ? (await getUserProfile(client, command.organizer)).data
+      : null;
 
+  return (
+    <>
+      {command.menu_message && (
+        <ProviderMessage
+          message={command.menu_message}
+          sharedAt={command.menu_message_at}
+          sharedBy={
+            isOrganizer
+              ? "te"
+              : (organizer?.full_name ?? "chi ha aperto la comanda")
+          }
+        />
+      )}
       <OrderMenu
         key={order?.id ?? guestName ?? "mine"}
         commandId={commandId}
@@ -119,6 +110,6 @@ export default async function OrderPage({
           })) ?? []
         }
       />
-    </div>
+    </>
   );
 }

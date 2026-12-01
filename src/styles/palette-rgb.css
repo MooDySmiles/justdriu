@@ -1,4 +1,3 @@
-
 :root {
   --justdriu-01: 17 31 0;
   --justdriu-02: 39 73 0;
@@ -13,7 +12,7 @@
   --justdriu: 136 255 3;
 }
 
-:root.pref-theme-dark {
+:root.pref-mode-dark {
   --justdriu-01: 174 255 84;
   --justdriu-02: 108 204 0;
   --justdriu-03: 97 185 0;
@@ -28,7 +27,7 @@
 }
 
 @media (prefers-color-scheme: dark) {
-  :root.pref-theme-system {
+  :root.pref-mode-system {
     --justdriu-01: 174 255 84;
     --justdriu-02: 108 204 0;
     --justdriu-03: 97 185 0;

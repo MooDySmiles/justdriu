@@ -1,7 +1,13 @@
 "use client";
 
+import FormField, { RequiredLegend } from "@/components/form_field";
 import { updateUser } from "@/server/account";
-import { MdsButton, MdsInput, MdsText } from "@maggioli-design-system/magma-react";
+import { submitWithoutReset, useFormValues } from "@/utils/form";
+import {
+  MdsButton,
+  MdsInput,
+  MdsText,
+} from "@maggioli-design-system/magma-react";
 import { useActionState } from "react";
 import { type Tables } from "types/database";
 
@@ -9,67 +15,52 @@ export default function AccountForm({
   user,
 }: Readonly<{ user: Tables<"profile"> }>) {
   const updateUserWithData = updateUser.bind(null, user);
-  const [state, formAction] = useActionState(updateUserWithData, { errors: {} });
+  const [state, formAction, pending] = useActionState(updateUserWithData, {
+    errors: {},
+  });
+  const { input } = useFormValues({
+    full_name: user.full_name ?? "",
+    preferred_ship_address: user.preferred_ship_address ?? "",
+    preferred_ship_hour: user.preferred_ship_hour?.substring(0, 5) ?? "",
+    phone: user.phone ?? "",
+  });
 
   return (
-    <form action={formAction} className="flex flex-col gap-y-400">
-      <div className="flex flex-col gap-y-200">
-        <div className="flex flex-col">
-          <MdsText className="font-semibold">Nome</MdsText>
-          <MdsInput
-            type={"text"}
-            name="full_name"
-            value={user.full_name ?? ""}
-          />
-          {state.errors.full_name && (
-            <MdsText className="text-status-error">
-              {state.errors.full_name}
-            </MdsText>
-          )}
-        </div>
-        <div className="flex flex-col">
-          <MdsText className="font-semibold">
-            Indirizzo consegna preferito
-          </MdsText>
-          <MdsInput
-            type={"text"}
-            name="preferred_ship_address"
-            value={user.preferred_ship_address ?? ""}
-          />
-          {state.errors.preferred_ship_address && (
-            <MdsText className="text-status-error">
-              {state.errors.preferred_ship_address}
-            </MdsText>
-          )}
-        </div>
-        <div className="flex flex-col">
-          <MdsText className="font-semibold">
-            Orario consegna preferito
-          </MdsText>
-          <MdsInput
-            type={"time"}
-            name="preferred_ship_hour"
-            value={user.preferred_ship_hour?.substring(0,5) ?? ""}
-          />
-          {state.errors.preferred_ship_hour && (
-            <MdsText className="text-status-error">
-              {state.errors.preferred_ship_hour}
-            </MdsText>
-          )}
-        </div>
-        <div className="flex flex-col">
-          <MdsText className="font-semibold">Telefono</MdsText>
-          <MdsInput type={"tel"} name="phone" value={user.phone ?? ""} />
-          <MdsText variant={"info"} typography={"detail"}>
-            Proposto quando apri una comanda: finisce nel messaggio per il
-            locale.
-          </MdsText>
-          {state.errors.phone && (
-            <MdsText className="text-status-error">{state.errors.phone}</MdsText>
-          )}
-        </div>
-      </div>
-      <MdsButton className="self-end">Salva</MdsButton>
+    <form
+      onSubmit={submitWithoutReset(formAction)}
+      className="flex flex-col gap-y-400 rounded-md border border-solid border-border-muted bg-surface-raised p-600"
+    >
+      <MdsText variant={"title"} typography={"h3"}>
+        Il tuo profilo
+      </MdsText>
+      <RequiredLegend />
+
+      <FormField label="Nome" required error={state.errors.full_name}>
+        <MdsInput type={"text"} {...input("full_name")} />
+      </FormField>
+      <FormField
+        label="Indirizzo di consegna preferito"
+        required
+        error={state.errors.preferred_ship_address}
+      >
+        <MdsInput type={"text"} {...input("preferred_ship_address")} />
+      </FormField>
+      <FormField
+        label="Orario di consegna preferito"
+        required
+        error={state.errors.preferred_ship_hour}
+      >
+        <MdsInput type={"time"} {...input("preferred_ship_hour")} />
+      </FormField>
+      <FormField
+        label="Telefono"
+        error={state.errors.phone}
+        hint="Proposto quando apri una comanda: finisce nel messaggio per il locale."
+      >
+        <MdsInput type={"tel"} {...input("phone")} />
+      </FormField>
+
+      <MdsButton className="self-start" disabled={pending} label="Salva" />
     </form>
   );
 }

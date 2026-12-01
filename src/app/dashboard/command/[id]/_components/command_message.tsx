@@ -19,22 +19,19 @@ import { useState, useTransition } from "react";
 import { type Enums } from "types/database";
 
 /**
- * Message for the food provider, with the actions of the organizer:
+ * Message for the food provider, with the actions of the organizer: copy,
  * WhatsApp, mark as sent (locks the choices), reopen and delete.
+ * Only for the organizer, who sends it.
  */
 export default function CommandMessage({
   commandId,
   status,
-  isOrganizer,
-  organizerName,
   unconfirmed,
   header,
   orders,
 }: Readonly<{
   commandId: number;
   status: Enums<"command_status">;
-  isOrganizer: boolean;
-  organizerName: string;
   /** colleagues with dishes who did not confirm yet */
   unconfirmed: number;
   header: MessageHeader;
@@ -89,8 +86,11 @@ export default function CommandMessage({
       <MdsText variant={"title"} typography={"h4"}>
         Messaggio per il locale
       </MdsText>
-      <div className="whitespace-pre-wrap rounded-lg bg-tone-neutral-09 p-400 font-info">
-        {message}
+      {/* the message as it will look in the chat with the food provider */}
+      <div className="flex rounded-md bg-surface-sunken p-400">
+        <div className="ml-auto max-w-[32rem] rounded-[14px_14px_4px_14px] bg-accent-surface-subtle px-400 py-300 font-info whitespace-pre-wrap text-fg-default shadow-xs">
+          {message}
+        </div>
       </div>
       <MdsInputSwitch
         checked={byPerson}
@@ -102,67 +102,56 @@ export default function CommandMessage({
       <div className="flex flex-wrap gap-200">
         <MdsButton
           icon="mi/outline/content-copy"
-          variant={isOrganizer ? "light" : "primary"}
+          variant="light"
           disabled={!hasDishes}
           onClick={() => void copy()}
-        >
-          Copia il messaggio
-        </MdsButton>
-        {isOrganizer && (
-          <MdsButton
-            icon="mi/outline/send"
-            variant="success"
-            href={`https://wa.me/?text=${encodeURIComponent(message)}`}
-            target="blank"
-            disabled={!hasDishes}
-          >
-            Apri WhatsApp
-          </MdsButton>
-        )}
+          label="Copia il messaggio"
+        />
+        <MdsButton
+          icon="mi/outline/send"
+          variant="success"
+          href={`https://wa.me/?text=${encodeURIComponent(message)}`}
+          target="blank"
+          disabled={!hasDishes}
+          label="Apri WhatsApp"
+        />
       </div>
 
-      {isOrganizer ? (
-        <div className="flex flex-wrap gap-200">
-          {status === "open" ? (
-            <MdsButton
-              icon="mi/outline/lock"
-              disabled={!hasDishes || pending}
-              onClick={send}
-            >
-              Segna come inviata e blocca le scelte
-            </MdsButton>
-          ) : (
-            <MdsButton
-              icon="mi/outline/lock-open"
-              variant="light"
-              disabled={pending}
-              onClick={() => run(() => reopenCommand(commandId))}
-            >
-              Riapri la comanda
-            </MdsButton>
-          )}
+      <div className="flex flex-wrap gap-200">
+        {status === "open" ? (
           <MdsButton
-            icon="mi/outline/delete"
-            variant="error"
+            variant="secondary"
             tone="weak"
+            icon="mi/outline/lock"
+            disabled={!hasDishes || pending}
+            onClick={send}
+            label="Segna come inviata e blocca le scelte"
+          />
+        ) : (
+          <MdsButton
+            icon="mi/outline/lock-open"
+            variant="light"
             disabled={pending}
-            onClick={remove}
-          >
-            Elimina comanda
-          </MdsButton>
-        </div>
-      ) : (
-        <MdsText variant={"info"} typography={"detail"}>
-          Il messaggio lo invia {organizerName}, che ha aperto la comanda.
-        </MdsText>
-      )}
+            onClick={() => run(() => reopenCommand(commandId))}
+            label="Riapri la comanda"
+          />
+        )}
+        <MdsButton
+          icon="mi/outline/delete"
+          variant="error"
+          tone="weak"
+          disabled={pending}
+          onClick={remove}
+          label="Elimina comanda"
+        />
+      </div>
 
       {feedback && (
         <MdsText variant={"info"} typography={"detail"}>
           {feedback}
         </MdsText>
       )}
-      {error && <MdsText className="text-status-error">{error}</MdsText>}
+      {error && <MdsText className="text-danger-fg">{error}</MdsText>}
     </section>
   );
 }

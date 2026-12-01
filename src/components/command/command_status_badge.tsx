@@ -7,6 +7,6 @@ export default function CommandStatusBadge({
   return status === "sent" ? (
     <MdsBadge variant="success">Inviata</MdsBadge>
   ) : (
-    <MdsBadge variant="warning">Aperta</MdsBadge>
+    <MdsBadge variant="yellow">Aperta</MdsBadge>
   );
 }

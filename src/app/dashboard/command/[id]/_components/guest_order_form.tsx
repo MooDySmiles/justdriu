@@ -32,9 +32,12 @@ export default function GuestOrderForm({
         value={name}
         onMdsInputChange={(event) => setName(inputText(event))}
       />
-      <MdsButton type="submit" variant="light" icon="mi/outline/person-add">
-        Aggiungi
-      </MdsButton>
+      <MdsButton
+        type="submit"
+        variant="light"
+        icon="mi/outline/person-add"
+        label="Aggiungi"
+      />
     </form>
   );
 }

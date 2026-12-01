@@ -1,20 +1,15 @@
 "use client";
 
-import "@/utils/mds_components";
+import { IconsSetService } from "@maggioli-design-system/magma";
 import { useEffect } from "react";
 
 import dayjs from "dayjs";
 import "dayjs/locale/it";
 
-// mds-icon reads the base path of the svg files when it mounts: set in an effect it
-// arrived too late, and the icons of the first page of a session were not drawn
-if (typeof window !== "undefined") {
-  try {
-    sessionStorage.setItem("mdsIconSvgPath", `/svg/`);
-  } catch {
-    // storage unavailable (e.g. blocked by the browser): icons can't be loaded anyway
-  }
-}
+// where mds-icon fetches the svg files written by iconsauce. Set when the module loads,
+// before the first icon: set in an effect it arrived after the icons of the first page,
+// which asked for /mi/... first and got a 404. On the server it stores nothing.
+if (typeof window !== "undefined") IconsSetService.setSvgPath("/svg/");
 
 export default function ClientGlobalsWrapper({
   children,
