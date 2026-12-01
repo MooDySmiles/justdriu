@@ -60,7 +60,8 @@ export default async function CommandPage({
     { data: menu, error: menuError },
   ] = await Promise.all([
     getPageOrders(commandId),
-    getMenu(client, command.food_provider_id ?? 0),
+    // with the dishes of the day of this command, at the price of that day
+    getMenu(client, command.food_provider_id ?? 0, commandId),
   ]);
 
   if (ordersError) throw new Error(ordersError.message);
@@ -138,12 +139,18 @@ export default async function CommandPage({
                   variant="light"
                   size="sm"
                   icon="mi/outline/restaurant-menu"
-                  label="Aggiorna il menù dal messaggio"
+                  label={
+                    command.menu_message
+                      ? "Rivedi il menù dal messaggio"
+                      : "Aggiorna il menù dal messaggio"
+                  }
                 />
               </Link>
             }
           >
-            Il locale ha mandato il menù del giorno?
+            {command.menu_message
+              ? "Hai condiviso il messaggio del locale con il menù del giorno."
+              : "Il locale ha mandato il menù del giorno?"}
           </Notice>
         )
       )}

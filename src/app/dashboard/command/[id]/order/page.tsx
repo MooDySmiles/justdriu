@@ -8,6 +8,7 @@ import {
 import { getUserProfile } from "@utils/supabase/api/user";
 import { createClient } from "@utils/supabase/server";
 import { notFound } from "next/navigation";
+import ProviderMessage from "../_components/provider_message";
 import { getPageCommand } from "../_lib/data";
 import OrderMenu from "./_components/order_menu";
 
@@ -56,7 +57,6 @@ export default async function OrderPage({
     order = data;
   }
 
-  const delivery = appTime(command.delivery_datetime ?? undefined);
   const deadline = orderDeadline(command.delivery_datetime, command.end_hour);
 
   let lockedReason: string | null = null;
@@ -65,31 +65,51 @@ export default async function OrderPage({
   else if (deadline?.isBefore(appTime()))
     lockedReason = `Le scelte si sono chiuse alle ${deadline.format("HH:mm")}.`;
 
-  // fixed dishes plus the dishes of the day of the delivery date
+  // the menu of the food provider plus the dishes of the day of this command
   const { data: menu, error: menuError } = await getMenu(
     client,
     command.food_provider_id,
-    delivery.format("YYYY-MM-DD"),
+    commandId,
   );
 
   if (menuError) throw new Error(menuError.message);
 
+  // who shared the message of the food provider: the organizer
+  const isOrganizer = command.organizer === user.id;
+  const organizer =
+    command.menu_message && command.organizer && !isOrganizer
+      ? (await getUserProfile(client, command.organizer)).data
+      : null;
+
   return (
-    <OrderMenu
-      key={order?.id ?? guestName ?? "mine"}
-      commandId={commandId}
-      orderId={order?.id ?? null}
-      guestName={guestName}
-      lockedReason={lockedReason}
-      menu={menu}
-      initialConfirmed={order?.confirmed ?? false}
-      initialLines={
-        order?.order_dish.map((line) => ({
-          dishId: line.dish_id,
-          quantity: line.quantity ?? 1,
-          note: line.note ?? "",
-        })) ?? []
-      }
-    />
+    <>
+      {command.menu_message && (
+        <ProviderMessage
+          message={command.menu_message}
+          sharedAt={command.menu_message_at}
+          sharedBy={
+            isOrganizer
+              ? "te"
+              : (organizer?.full_name ?? "chi ha aperto la comanda")
+          }
+        />
+      )}
+      <OrderMenu
+        key={order?.id ?? guestName ?? "mine"}
+        commandId={commandId}
+        orderId={order?.id ?? null}
+        guestName={guestName}
+        lockedReason={lockedReason}
+        menu={menu}
+        initialConfirmed={order?.confirmed ?? false}
+        initialLines={
+          order?.order_dish.map((line) => ({
+            dishId: line.dish_id,
+            quantity: line.quantity ?? 1,
+            note: line.note ?? "",
+          })) ?? []
+        }
+      />
+    </>
   );
 }

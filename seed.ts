@@ -7,6 +7,7 @@
 import { createSeedClient } from "@snaplet/seed";
 import { createClient } from "@supabase/supabase-js";
 import { copycat } from "@snaplet/copycat";
+import { readFileSync } from "node:fs";
 import postgres from "postgres";
 import { type Tables } from "./types/database";
 
@@ -28,6 +29,9 @@ const main = async () => {
           status: "open",
           sent_at: null,
           contact_phone: (ctx) => copycat.phoneNumber(ctx.seed),
+          // only the example command has the message of the food provider
+          menu_message: null,
+          menu_message_at: null,
         },
       },
       food_provider: {
@@ -79,12 +83,29 @@ const main = async () => {
   const dish = await sql<Tables<"dish">[]>`select * from dish order by id`;
   await sql.end();
 
-  const { command } = await seed.command((x) => x(3), {
-    connect: {
-      profile,
-      food_provider,
+  // la prima è la comanda di esempio: ha il messaggio del menù del giorno che il locale
+  // ha mandato il 3 novembre, quello da cui vengono i prezzi di amarcord_menu.sql
+  const menuMessage = readFileSync(
+    "supabase/seeds/amarcord_message.txt",
+    "utf8",
+  ).trim();
+  const { command } = await seed.command(
+    (x) =>
+      x(3, ({ index }) =>
+        index === 0
+          ? {
+              menu_message: menuMessage,
+              menu_message_at: new Date().toISOString(),
+            }
+          : {},
+      ),
+    {
+      connect: {
+        profile,
+        food_provider,
+      },
     },
-  });
+  );
 
   // un ordine per persona in ogni comanda (indice univoco su command_id, profile_id)
   const { order } = await seed.order(

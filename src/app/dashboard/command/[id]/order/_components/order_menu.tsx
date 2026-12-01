@@ -174,7 +174,7 @@ export default function OrderMenu({
     }
     // categories with dishes of the day first, then in menu order
     const hasSpecials = (group: Category) =>
-      group.dishes.some((dish) => dish.available_on !== null);
+      group.dishes.some((dish) => dish.daily);
     return Array.from(byType.values()).sort(
       (a, b) => Number(hasSpecials(b)) - Number(hasSpecials(a)) || a.id - b.id,
     );
@@ -306,7 +306,7 @@ export default function OrderMenu({
                 <div className="flex flex-col">
                   <div className="flex items-center gap-x-200">
                     <MdsText className="font-semibold">{dish.name}</MdsText>
-                    {dish.available_on && (
+                    {dish.daily && (
                       <MdsBadge variant="orange">Del giorno</MdsBadge>
                     )}
                   </div>

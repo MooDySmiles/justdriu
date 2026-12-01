@@ -7,6 +7,8 @@
  *   -RAGÙ
  *   CONTORNI €. 6,00                 <- a section, its dishes have no price
  *   💢 ERBETTE SALTATE
+ *   MISTA CON INSALATINA €. 9,00
+ *   + TONNO O MOZZARELLA +€.1,00     <- a variant: 10 €, the price or the surcharge
  *
  * The result is a proposal: the organizer reviews it before the menu is updated.
  */
@@ -217,7 +219,16 @@ export function parseMenuMessage(message: string): ParsedMenuItem[] {
     ) {
       // "+ TONNO O MOZZARELLA €10" or "AL TARTUFO €13,50" under the dish above
       const variant = before.replace(/^\+\s*/, "");
-      add(variant, price, text.startsWith("+") ? `${last.base} +` : last.base);
+      const extra = text.startsWith("+");
+      // the food provider writes "+€" for the whole price ("+ TONNO +€.10,00" under a
+      // dish at 9 €) and for the surcharge ("+ TONNO +€.1,00"): a dish with something
+      // more can't cost less than the dish, so a lower price is the surcharge
+      const base = last.item.price;
+      const total =
+        extra && base !== null && price < base
+          ? Math.round((base + price) * 100) / 100
+          : price;
+      add(variant, total, extra ? `${last.base} +` : last.base);
     } else {
       const item = add(before, price);
       last = { item, base: item.name };
@@ -274,9 +285,16 @@ function tokens(text: string) {
     .map((word) => word.slice(0, 4));
 }
 
+/** lower case, no accents, only letters and digits: "Mista con insalatina!" -> "mista con insalatina" */
+const sameName = (text: string) =>
+  plain(text)
+    .replace(/[^a-z0-9]+/g, " ")
+    .trim();
+
 /**
- * The dish of the menu with the most similar name, if similar enough.
+ * The dish with the same name, otherwise the one with the most similar name, if similar enough.
  * Matching is approximate: the organizer can change it before saving.
+ * @param dishes in order of preference: the first one with the same name wins
  * @returns null also when several dishes are equally similar ("Cappelletti" against
  * "Cappelletti in brodo" and "Cappelletti al ragù"), so no price changes by chance
  */
@@ -284,6 +302,12 @@ export function matchDish<T extends { name: string }>(
   name: string,
   dishes: T[],
 ) {
+  // the same name before the ties: "Mista con insalatina" is as similar to "Insalatona
+  // mista" as to itself, and every import created it again
+  const exact = sameName(name);
+  const same = exact && dishes.find((dish) => sameName(dish.name) === exact);
+  if (same) return same;
+
   const wanted = tokens(name);
   let best: T | null = null;
   let bestScore = 0;
