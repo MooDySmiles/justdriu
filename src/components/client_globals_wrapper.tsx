@@ -14,6 +14,28 @@ if (typeof window !== "undefined") {
   } catch {
     // storage unavailable (e.g. blocked by the browser): icons can't be loaded anyway
   }
+
+  // magma 1.12: mds-input validates when its value changes, also before componentDidLoad,
+  // when its validation manager does not exist yet, and throws
+  // "Cannot read properties of undefined (reading 'validator')". Before the load there
+  // is nothing to validate: skip it until it is fixed upstream.
+  void customElements.whenDefined("mds-input").then(() => {
+    type MdsInputInternals = {
+      inputValidation?: unknown;
+      isValid?: boolean;
+      validateInput?: () => boolean;
+    };
+    const proto = customElements.get("mds-input")?.prototype as
+      | MdsInputInternals
+      | undefined;
+    const validateInput = proto?.validateInput;
+    if (!proto || !validateInput) return;
+    proto.validateInput = function (this: MdsInputInternals) {
+      return this.inputValidation
+        ? validateInput.call(this)
+        : (this.isValid ?? true);
+    };
+  });
 }
 
 export default function ClientGlobalsWrapper({
