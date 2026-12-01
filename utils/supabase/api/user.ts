@@ -22,8 +22,8 @@ export async function getUserProfile(
     .from("profile")
     .select("*")
     .eq("id", userId)
-    .throwOnError()
-    .single();
+    .single()
+    .throwOnError();
 }
 
 export async function updateUserProfile(
