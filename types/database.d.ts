@@ -170,16 +170,19 @@ export type Database = {
       }
       food_provider_dish: {
         Row: {
+          available_on: string | null
           dish_id: number
           food_provider_id: number
           price: number | null
         }
         Insert: {
+          available_on?: string | null
           dish_id: number
           food_provider_id: number
           price?: number | null
         }
         Update: {
+          available_on?: string | null
           dish_id?: number
           food_provider_id?: number
           price?: number | null
@@ -325,6 +328,12 @@ export type Database = {
       [_ in never]: never
     }
     Functions: {
+      command_accepts_orders: {
+        Args: {
+          p_command_id: number
+        }
+        Returns: boolean
+      }
       command_by_participant: {
         Args: {
           participants_id: string
@@ -344,9 +353,17 @@ export type Database = {
           updated_at: string | null
         }[]
       }
+      import_menu: {
+        Args: {
+          p_command_id: number
+          p_items: Json
+        }
+        Returns: number
+      }
       menu: {
         Args: {
           food_provider_id: number
+          on_date?: string
         }
         Returns: {
           dish_id: number
@@ -355,6 +372,7 @@ export type Database = {
           type_id: number
           type: string
           price: number
+          available_on: string
         }[]
       }
       save_order: {
