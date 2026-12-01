@@ -30,7 +30,7 @@ CREATE TABLE "order_dish" (
 
 CREATE TABLE "dish_type" (
   "id" bigint GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
-  "type" text
+  "type" text UNIQUE
 );
 
 CREATE TABLE "dish" (
@@ -76,3 +76,44 @@ ALTER TABLE "food_provider_dish" ADD CONSTRAINT "food_provider_dish_food_provide
 ALTER TABLE "command" ADD CONSTRAINT "order_organizer_fkey" FOREIGN KEY ("organizer") REFERENCES "profile" ("id");
 
 ALTER TABLE "command" ADD FOREIGN KEY ("food_provider_id") REFERENCES "food_provider" ("id");
+
+-- funzione che ritorna le comande dati i partecipanti alla comanda
+create or replace function public.command_by_participant (participants_id uuid)
+returns table (
+  "id" bigint,
+  "organizer" uuid,
+  "food_provider_id" integer,
+  "delivery_datetime" timestamp with time zone,
+  "end_hour" time with time zone,
+  "created_at" timestamp with time zone,
+  "updated_at" timestamp with time zone,
+  "delivery_address" text
+)
+as $$
+SELECT c.*
+FROM
+  command AS c
+  INNER JOIN "order" AS o ON c.id = o.command_id
+WHERE o.profile_id = $1
+GROUP BY c.id
+$$ language sql RETURNS NULL ON NULL INPUT;
+
+-- ritorna il menu dei piatti con i rispettivi prezzi dato il food_provider_id
+create or replace function public.menu (food_provider_id bigint)
+returns table (
+  "dish_id" bigint,
+  "name" text,
+  "description" text,
+  "type_id" bigint,
+  "type" text,
+  "price" float
+)
+as $$
+SELECT d.id, d.name, d.description, d.type, t.type, f.price
+FROM
+  dish as d
+  INNER JOIN dish_type AS t ON d.type = t.id
+  INNER JOIN food_provider_dish AS f ON f.dish_id = d.id
+WHERE f.food_provider_id = $1
+$$ language sql RETURNS NULL ON NULL INPUT;
+

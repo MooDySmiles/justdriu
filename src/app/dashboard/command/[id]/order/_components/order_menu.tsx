@@ -1,0 +1,399 @@
+"use client";
+
+import { saveOrder } from "@/server/orders";
+import { formatEuro } from "@/utils/command_message";
+import { inputText } from "@/utils/mds_input";
+import {
+  MdsBadge,
+  MdsButton,
+  MdsHr,
+  MdsInput,
+  MdsModal,
+  MdsText,
+} from "@maggioli-design-system/magma-react";
+import { type OrderLine } from "@utils/supabase/api/order";
+import { useMemo, useState, useTransition } from "react";
+import { type Functions } from "types/database-functions";
+
+type MenuDish = Functions<"menu">[number];
+
+type Category = {
+  id: number;
+  name: string;
+  dishes: MenuDish[];
+};
+
+/** lower case and without accents, so "pokè" matches "poke" */
+const normalize = (text: string) =>
+  text.toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g, "");
+
+function Stepper({
+  quantity,
+  label,
+  onChange,
+}: Readonly<{
+  quantity: number;
+  label: string;
+  onChange: (delta: number) => void;
+}>) {
+  if (quantity === 0) {
+    return (
+      <MdsButton
+        icon="mi/baseline/add"
+        aria-label={`Aggiungi ${label}`}
+        onClick={() => onChange(1)}
+      />
+    );
+  }
+  return (
+    <div className="flex items-center gap-x-200">
+      <MdsButton
+        icon="mi/baseline/remove"
+        variant="light"
+        aria-label={`Togli ${label}`}
+        onClick={() => onChange(-1)}
+      />
+      <MdsText className="w-400 text-center font-semibold" aria-live="polite">
+        {quantity}
+      </MdsText>
+      <MdsButton
+        icon="mi/baseline/add"
+        aria-label={`Aggiungi un altro ${label}`}
+        onClick={() => onChange(1)}
+      />
+    </div>
+  );
+}
+
+export default function OrderMenu({
+  commandId,
+  orderId,
+  guestName,
+  lockedReason,
+  menu,
+  initialLines,
+  initialConfirmed,
+}: Readonly<{
+  commandId: number;
+  orderId: number | null;
+  guestName: string | null;
+  /** why the menu is read only (command sent, deadline passed), null when choices are open */
+  lockedReason: string | null;
+  menu: MenuDish[];
+  initialLines: OrderLine[];
+  initialConfirmed: boolean;
+}>) {
+  const locked = lockedReason !== null;
+  const [lines, setLines] = useState(initialLines);
+  const [search, setSearch] = useState("");
+  const [category, setCategory] = useState<number | null>(null);
+  const [reviewing, setReviewing] = useState(false);
+  const [error, setError] = useState<string>();
+  const [saving, startSaving] = useTransition();
+
+  const dishes = useMemo(
+    () => new Map(menu.map((dish) => [dish.dish_id, dish])),
+    [menu],
+  );
+  const categories = useMemo(() => {
+    const byType = new Map<number, Category>();
+    for (const dish of [...menu].sort((a, b) => a.dish_id - b.dish_id)) {
+      const group = byType.get(dish.type_id) ?? {
+        id: dish.type_id,
+        name: dish.type,
+        dishes: [],
+      };
+      group.dishes.push(dish);
+      byType.set(dish.type_id, group);
+    }
+    // categories with dishes of the day first, then in menu order
+    const hasSpecials = (group: Category) =>
+      group.dishes.some((dish) => dish.available_on !== null);
+    return Array.from(byType.values()).sort(
+      (a, b) => Number(hasSpecials(b)) - Number(hasSpecials(a)) || a.id - b.id,
+    );
+  }, [menu]);
+
+  // searching looks in every category
+  const query = normalize(search.trim());
+  const visible = categories
+    .filter((group) => query || category === null || group.id === category)
+    .map((group) => ({
+      ...group,
+      dishes: group.dishes.filter(
+        (dish) =>
+          !query ||
+          normalize(`${dish.name} ${dish.description ?? ""}`).includes(query),
+      ),
+    }))
+    .filter((group) => group.dishes.length > 0);
+
+  const quantityOf = (dishId: number) =>
+    lines.find((line) => line.dishId === dishId)?.quantity ?? 0;
+
+  function changeQuantity(dishId: number, delta: number) {
+    setLines((current) => {
+      const line = current.find((l) => l.dishId === dishId);
+      if (!line)
+        return delta > 0
+          ? [...current, { dishId, quantity: delta, note: "" }]
+          : current;
+      const quantity = line.quantity + delta;
+      return quantity > 0
+        ? current.map((l) => (l.dishId === dishId ? { ...l, quantity } : l))
+        : current.filter((l) => l.dishId !== dishId);
+    });
+  }
+
+  function changeNote(dishId: number, note: string) {
+    setLines((current) =>
+      current.map((l) => (l.dishId === dishId ? { ...l, note } : l)),
+    );
+  }
+
+  function save(confirmed: boolean) {
+    setError(undefined);
+    startSaving(async () => {
+      const result = await saveOrder({
+        commandId,
+        orderId: orderId ?? undefined,
+        guestName: orderId ? undefined : (guestName ?? undefined),
+        confirmed,
+        lines,
+      });
+      // on success the action goes back to the command summary
+      if (result?.error) setError(result.error);
+    });
+  }
+
+  const count = lines.reduce((sum, line) => sum + line.quantity, 0);
+  const total = lines.reduce(
+    (sum, line) => sum + (dishes.get(line.dishId)?.price ?? 0) * line.quantity,
+    0,
+  );
+  const hadDishes = initialLines.length > 0;
+  const title = guestName ? `Ordine di ${guestName}` : "Il tuo ordine";
+
+  return (
+    <div className="flex flex-col gap-y-400">
+      {locked ? (
+        <MdsText>{lockedReason}</MdsText>
+      ) : (
+        <>
+          {guestName && (
+            <MdsText>
+              Stai ordinando per <strong>{guestName}</strong>.
+            </MdsText>
+          )}
+          {initialConfirmed && (
+            <MdsText variant={"info"} typography={"detail"}>
+              Hai già confermato: puoi cambiare le scelte finché la comanda è
+              aperta.
+            </MdsText>
+          )}
+        </>
+      )}
+
+      <MdsInput
+        type="search"
+        icon="mi/outline/search"
+        placeholder="Cerca: crudo, cassone, salsiccia…"
+        value={search}
+        onMdsInputChange={(event) => setSearch(inputText(event))}
+      />
+
+      <div className="flex gap-x-200 overflow-x-auto pb-100">
+        <MdsButton
+          className="shrink-0"
+          size="sm"
+          tone={category === null ? "strong" : "weak"}
+          onClick={() => setCategory(null)}
+        >
+          Tutto
+        </MdsButton>
+        {categories.map((group) => (
+          <MdsButton
+            key={group.id}
+            className="shrink-0"
+            size="sm"
+            tone={category === group.id ? "strong" : "weak"}
+            onClick={() => setCategory(group.id)}
+          >
+            {group.name}
+          </MdsButton>
+        ))}
+      </div>
+
+      {visible.length === 0 && (
+        <MdsText variant={"info"}>
+          Nessun piatto corrisponde a “{search}”.
+        </MdsText>
+      )}
+
+      {visible.map((group) => (
+        <section key={group.id} className="flex flex-col gap-y-200">
+          <MdsText variant={"title"} typography={"h5"}>
+            {group.name}
+          </MdsText>
+          {group.dishes.map((dish) => (
+            <div key={dish.dish_id} className="flex flex-col gap-y-200">
+              <div className="flex items-center justify-between gap-x-400">
+                <div className="flex flex-col">
+                  <div className="flex items-center gap-x-200">
+                    <MdsText className="font-semibold">{dish.name}</MdsText>
+                    {dish.available_on && (
+                      <MdsBadge variant="orange">Del giorno</MdsBadge>
+                    )}
+                  </div>
+                  {dish.description && (
+                    <MdsText variant={"info"} typography={"detail"}>
+                      {dish.description}
+                    </MdsText>
+                  )}
+                  <MdsText variant={"info"} typography={"detail"}>
+                    {formatEuro(dish.price)}
+                  </MdsText>
+                </div>
+                {!locked && (
+                  <Stepper
+                    quantity={quantityOf(dish.dish_id)}
+                    label={dish.name}
+                    onChange={(delta) => changeQuantity(dish.dish_id, delta)}
+                  />
+                )}
+              </div>
+              <MdsHr />
+            </div>
+          ))}
+        </section>
+      ))}
+
+      <MdsText variant={"info"} typography={"detail"}>
+        Prezzi dall&apos;ultimo menù del locale: al banco potrebbero essere
+        diversi.
+      </MdsText>
+
+      {!locked && (count > 0 || hadDishes) && (
+        <div className="sticky bottom-0 flex items-center justify-between gap-x-400 rounded-lg bg-tone-neutral-09 p-400">
+          <div className="flex flex-col">
+            <MdsText className="font-semibold">{title}</MdsText>
+            <MdsText variant={"info"} typography={"detail"}>
+              {count === 0
+                ? "Nessun piatto"
+                : `${count} ${count === 1 ? "piatto" : "piatti"}, ${formatEuro(total)}`}
+            </MdsText>
+          </div>
+          <MdsButton onClick={() => setReviewing(true)}>
+            Rivedi e conferma
+          </MdsButton>
+        </div>
+      )}
+
+      <MdsModal
+        opened={reviewing}
+        position="center"
+        onMdsModalClose={() => setReviewing(false)}
+      >
+        <div
+          slot="window"
+          className="flex max-h-[85vh] w-full max-w-[40rem] flex-col gap-y-300 overflow-auto rounded-lg bg-theme-default-07-primary-background p-600"
+        >
+          <div className="flex items-center justify-between">
+            <MdsText variant={"title"} typography={"h4"}>
+              {title}
+            </MdsText>
+            <MdsButton
+              variant="light"
+              size="sm"
+              onClick={() => setReviewing(false)}
+            >
+              Chiudi
+            </MdsButton>
+          </div>
+
+          {lines.length === 0 && (
+            <MdsText variant={"info"}>
+              Non hai scelto nulla.
+              {hadDishes ? " Salvando, l'ordine viene eliminato." : ""}
+            </MdsText>
+          )}
+
+          {lines.map((line) => {
+            const dish = dishes.get(line.dishId);
+            return (
+              <div key={line.dishId} className="flex flex-col gap-y-200">
+                <div className="flex items-center justify-between gap-x-400">
+                  <div className="flex flex-col">
+                    <MdsText className="font-semibold">{dish?.name}</MdsText>
+                    <MdsText variant={"info"} typography={"detail"}>
+                      {formatEuro((dish?.price ?? 0) * line.quantity)}
+                    </MdsText>
+                  </div>
+                  <Stepper
+                    quantity={line.quantity}
+                    label={dish?.name ?? ""}
+                    onChange={(delta) => changeQuantity(line.dishId, delta)}
+                  />
+                </div>
+                <MdsInput
+                  type="text"
+                  maxlength={80}
+                  placeholder="Nota per la cucina (es. senza rucola, piada al farro)"
+                  value={line.note}
+                  onMdsInputChange={(event) =>
+                    changeNote(line.dishId, inputText(event))
+                  }
+                />
+                <MdsHr />
+              </div>
+            );
+          })}
+
+          <div className="flex justify-between">
+            <MdsText variant={"title"} typography={"h5"}>
+              Totale
+            </MdsText>
+            <MdsText variant={"title"} typography={"h5"}>
+              {formatEuro(total)}
+            </MdsText>
+          </div>
+
+          <div className="flex flex-wrap justify-end gap-200">
+            {lines.length > 0 ? (
+              <>
+                <MdsButton
+                  variant="light"
+                  disabled={saving}
+                  onClick={() => save(false)}
+                >
+                  Salva senza confermare
+                </MdsButton>
+                <MdsButton
+                  variant="success"
+                  disabled={saving}
+                  onClick={() => save(true)}
+                >
+                  Ho scelto, conferma
+                </MdsButton>
+              </>
+            ) : (
+              hadDishes && (
+                <MdsButton
+                  variant="error"
+                  disabled={saving}
+                  onClick={() => save(false)}
+                >
+                  Elimina l&apos;ordine
+                </MdsButton>
+              )
+            )}
+          </div>
+          <MdsText variant={"info"} typography={"detail"}>
+            Confermando, chi ha aperto la comanda vede che hai finito.
+          </MdsText>
+          {error && <MdsText className="text-status-error">{error}</MdsText>}
+        </div>
+      </MdsModal>
+    </div>
+  );
+}

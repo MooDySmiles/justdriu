@@ -4,7 +4,7 @@ import { createClient } from "@utils/supabase/server";
 import { type Tables } from "types/database";
 
 export async function getFoodProviders(): Promise<Tables<"food_provider">[]> {
-  const client = createClient();
+  const client = await createClient();
 
   const { data: food_providers, error } = await client
     .from("food_provider")
@@ -12,5 +12,5 @@ export async function getFoodProviders(): Promise<Tables<"food_provider">[]> {
 
   if (error) throw new Error(error.message);
 
-  return food_providers as Tables<"food_provider">[];
+  return food_providers;
 }

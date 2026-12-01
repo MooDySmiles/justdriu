@@ -1,11 +1,12 @@
 "use client";
 
 import { logout } from "@/server/logout";
+import { MdsText } from "@maggioli-design-system/magma-react";
 
 export default function LogoutBtn() {
   return (
-    <mds-text class="cursor-pointer" onClick={() => logout()}>
+    <MdsText className="cursor-pointer" onClick={() => logout()}>
       Esci
-    </mds-text>
+    </MdsText>
   );
 }

@@ -12,7 +12,9 @@ jobs:
 
       - uses: supabase/setup-cli@v1
         with:
-          version: latest
+          # same CLI as the supabase devDependency: newer versions reject the
+          # [inbucket] section of config.toml and generate types differently
+          version: 1.192.5
       
       - name: Set secrets
         run: |
