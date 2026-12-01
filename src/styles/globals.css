@@ -1,28 +1,63 @@
-@import "@maggioli-design-system/styles/dist/css/colors-rgb.css";
-@import 'palette-rgb.css';
+/* Magma 2 relies on this cascade layer order: keep it as the first statement
+   (@maggioli-design-system/magma-react/agents/assets.md) */
+@layer reset, vendor, theme, base, components, utilities, overrides;
 
-@tailwind base;
-@tailwind components;
-@tailwind utilities;
+@import "normalize.css" layer(reset);
 
-/* override default color used by components */
-/* :root {
-  --brand-maggioli-01: var(--justdriu-01);
-  --brand-maggioli-02: var(--justdriu-02);
-  --brand-maggioli-03: var(--justdriu-03);
-  --brand-maggioli-04: var(--justdriu-04);
-  --brand-maggioli-05: var(--justdriu-05);
-  --brand-maggioli-06: var(--justdriu-06);
-  --brand-maggioli-07: var(--justdriu-07);
-  --brand-maggioli-08: var(--justdriu-08);
-  --brand-maggioli-09: var(--justdriu-09);
-  --brand-maggioli-10: var(--justdriu-10);
-  --brand-maggioli: var(--justdriu);  
-} */
+@import "@fontsource/karla/400.css" layer(vendor);
+@import "@fontsource/karla/700.css" layer(vendor);
+@import "@fontsource/merriweather/300.css" layer(vendor);
+@import "@fontsource/merriweather/400.css" layer(vendor);
+@import "@fontsource/merriweather/700.css" layer(vendor);
+@import "@fontsource/roboto/500.css" layer(vendor);
+@import "@fontsource/roboto/700.css" layer(vendor);
+@import "@fontsource/roboto/900.css" layer(vendor);
+@import "@fontsource/roboto-mono/400.css" layer(vendor);
 
+@import "@maggioli-design-system/styles/dist/css/colors-rgb.css" layer(theme);
+@import "@maggioli-design-system/styles/dist/css/typography.css" layer(theme);
+@import "@maggioli-design-system/styles/dist/css/reset.css" layer(reset);
+@import "@maggioli-design-system/styles/dist/css/hydrated.css" layer(base);
+@import "@maggioli-design-system/styles/dist/css/transitions.css" layer(base);
+@import "@maggioli-design-system/styles/dist/css/animations.css" layer(base);
+@import "@maggioli-design-system/styles/dist/css/globals.css" layer(theme);
+@import "@maggioli-design-system/styles/dist/css/semantic.css" layer(theme);
+@import "@maggioli-design-system/styles/dist/css/themes.css" layer(theme);
+@import "@maggioli-design-system/styles/dist/css/base.css" layer(base);
+
+/* Tailwind without its preflight, which would duplicate the reset of Magma */
+@import "tailwindcss/theme.css" layer(theme);
+@import "tailwindcss/utilities.css" layer(utilities);
+@import "@maggioli-design-system/styles/dist/tailwind/theme.css";
+@import "@maggioli-design-system/styles/dist/tailwind/typography.css";
+@import "@maggioli-design-system/styles/dist/tailwind/utilities.css";
+
+/* the justdriu green */
+@import "./palette-rgb.css";
+
+@theme {
+  /* the justdriu green, for the brand (the logo) */
+  --color-justdriu: rgb(var(--justdriu));
+  --color-justdriu-01: rgb(var(--justdriu-01));
+  --color-justdriu-02: rgb(var(--justdriu-02));
+  --color-justdriu-03: rgb(var(--justdriu-03));
+  --color-justdriu-04: rgb(var(--justdriu-04));
+  --color-justdriu-05: rgb(var(--justdriu-05));
+  --color-justdriu-06: rgb(var(--justdriu-06));
+  --color-justdriu-07: rgb(var(--justdriu-07));
+  --color-justdriu-08: rgb(var(--justdriu-08));
+  --color-justdriu-09: rgb(var(--justdriu-09));
+  --color-justdriu-10: rgb(var(--justdriu-10));
+
+  /* shadow-md cast upwards, for the bars that stay at the bottom of the screen */
+  --shadow-md-up: 0 -4px 6px -1px rgb(0 0 0 / 0.1),
+    0 -2px 4px -2px rgb(0 0 0 / 0.1);
+}
+
+/* The accent of Magma (primary variant, accent-* roles) is the justdriu green. Out of
+   the layers, so it wins over the palette of Magma in every mode. */
 :root,
-:root.pref-theme-dark {
-
+:root.pref-mode-dark {
   --variant-primary-01: var(--justdriu-01);
   --variant-primary-02: var(--justdriu-02);
   --variant-primary-03: var(--justdriu-03);
@@ -33,12 +68,11 @@
   --variant-primary-08: var(--justdriu-08);
   --variant-primary-09: var(--justdriu-09);
   --variant-primary-10: var(--justdriu-10);
-  --variant-primary: var(--justdriu);  
+  --variant-primary: var(--justdriu);
 }
 
 @media (prefers-color-scheme: dark) {
-  :root.pref-theme-system {
-
+  :root.pref-mode-system {
     --variant-primary-01: var(--justdriu-01);
     --variant-primary-02: var(--justdriu-02);
     --variant-primary-03: var(--justdriu-03);
@@ -49,15 +83,14 @@
     --variant-primary-08: var(--justdriu-08);
     --variant-primary-09: var(--justdriu-09);
     --variant-primary-10: var(--justdriu-10);
-    --variant-primary: var(--justdriu);  
+    --variant-primary: var(--justdriu);
   }
 }
 
-/* magma secondary variant: fluorescent yellow, for the main action of a page.
-   Components use step 09 as background and 03 as text with tone="weak",
-   step 04 as background with white text with tone="strong". */
+/* The secondary colour of justdriu: fluorescent yellow, for the main action of a
+   page and the highlights (active tab, chosen dishes, notices). */
 :root,
-:root.pref-theme-dark {
+:root.pref-mode-dark {
   --variant-secondary-01: 36 33 0;
   --variant-secondary-02: 66 60 0;
   --variant-secondary-03: 92 84 0;
@@ -69,4 +102,30 @@
   --variant-secondary-09: 255 240 31;
   --variant-secondary-10: 255 250 179;
   --variant-secondary: 255 240 31;
+}
+
+/* Magma 2 paints variant="secondary" like primary: the secondary buttons point the
+   accent roles they read to the yellow scale. With tone="weak" the button takes
+   accent-surface as background and accent-emphasis-hover as text. */
+mds-button[variant="secondary"] {
+  --magma-accent-emphasis: var(--variant-secondary-04);
+  --magma-accent-emphasis-hover: var(--variant-secondary-03);
+  --magma-accent-emphasis-active: var(--variant-secondary-02);
+  --magma-accent-surface: var(--variant-secondary-09);
+  --magma-accent-surface-hover: var(--variant-secondary-08);
+  --magma-accent-surface-subtle: var(--variant-secondary-10);
+  --magma-accent-surface-selected: var(--variant-secondary-10);
+  --magma-accent-fg: var(--variant-secondary-03);
+  --magma-accent-border: var(--variant-secondary-06);
+}
+
+/* The scrollbar of a textarea: thin, without a track, and clear of the rounded
+   corners. The field has no border (its ring is a box-shadow), so a transparent
+   one in place of the block padding insets the scrollbar and clips the text that
+   scrolls at the same distance from the edge. */
+mds-input[type="textarea"]::part(field) {
+  border-block: 0.75rem solid transparent;
+  padding-block: 0;
+  scrollbar-color: rgb(var(--magma-border-strong, 119 119 119)) transparent;
+  scrollbar-width: thin;
 }

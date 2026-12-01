@@ -49,9 +49,9 @@ function Stepper({
     );
   }
   return (
-    <div className="flex shrink-0 items-center gap-x-100 rounded-full bg-variant-primary-10 p-50">
+    <div className="flex shrink-0 items-center gap-x-100 rounded-full bg-accent-surface-subtle p-50">
       <MdsButton
-        tone="quiet"
+        tone="text"
         icon="mi/baseline/remove"
         aria-label={`Togli ${label}`}
         onClick={() => onChange(-1)}
@@ -60,7 +60,7 @@ function Stepper({
         {quantity}
       </MdsText>
       <MdsButton
-        tone="quiet"
+        tone="text"
         icon="mi/baseline/add"
         aria-label={`Aggiungi un altro ${label}`}
         onClick={() => onChange(1)}
@@ -92,7 +92,7 @@ function CategoryChips({
     <div
       role="group"
       aria-label="Categorie del menù"
-      className="-mx-400 flex scroll-px-400 gap-200 overflow-x-auto px-400 py-50 [mask-image:linear-gradient(to_right,transparent,black_1rem,black_calc(100%_-_1rem),transparent)] [scrollbar-width:none] tablet:mx-0 tablet:flex-wrap tablet:px-0 tablet:[mask-image:none] [&::-webkit-scrollbar]:hidden"
+      className="-mx-400 flex scroll-px-400 [scrollbar-width:none] gap-200 overflow-x-auto [mask-image:linear-gradient(to_right,transparent,black_1rem,black_calc(100%_-_1rem),transparent)] px-400 py-50 tablet:mx-0 tablet:flex-wrap tablet:[mask-image:none] tablet:px-0 [&::-webkit-scrollbar]:hidden"
     >
       {chips.map((chip) => {
         const active = chip.id === selected;
@@ -111,10 +111,10 @@ function CategoryChips({
               });
             }}
             // relative: keeps the sr-only text inside the scrolling row, otherwise it widens the page
-            className={`relative flex shrink-0 cursor-pointer items-center gap-x-100 whitespace-nowrap rounded-full border border-solid px-300 py-100 font-info text-size-info-detail font-semibold transition-colors ${
+            className={`relative flex shrink-0 cursor-pointer items-center gap-x-100 rounded-full border border-solid px-300 py-100 font-info text-size-info-detail font-semibold whitespace-nowrap transition-colors ${
               active
-                ? "border-variant-primary-04 bg-variant-primary-04 text-variant-primary-10"
-                : "border-tone-neutral-08 bg-tone-neutral-10 text-tone-neutral-02 hover:border-variant-primary-07 hover:bg-variant-primary-10"
+                ? "border-accent-emphasis bg-accent-emphasis text-accent-on-emphasis"
+                : "border-border-muted bg-wash-soft text-fg-default hover:border-accent-border hover:bg-accent-surface-subtle"
             }`}
           >
             {chip.name}
@@ -300,7 +300,7 @@ export default function OrderMenu({
           {group.dishes.map((dish) => (
             <div
               key={dish.dish_id}
-              className="border-0 border-b border-solid border-tone-neutral-08 py-300"
+              className="border-0 border-b border-solid border-border-muted py-300"
             >
               <div className="flex items-center justify-between gap-x-400">
                 <div className="flex flex-col">
@@ -339,7 +339,7 @@ export default function OrderMenu({
 
       {!locked && (count > 0 || hadDishes) && (
         // stays on top of the menu while scrolling, like the tabs
-        <div className="sticky bottom-0 z-10 -mx-400 flex items-center justify-between gap-x-400 bg-tone-neutral-09 px-400 py-300 shadow-md-up tablet:bottom-200 tablet:rounded-xl">
+        <div className="sticky bottom-0 z-10 -mx-400 flex items-center justify-between gap-x-400 bg-surface-overlay px-400 py-300 shadow-md-up tablet:bottom-200 tablet:rounded-md">
           <div className="flex flex-col">
             <MdsText className="font-semibold">{title}</MdsText>
             <MdsText variant={"info"} typography={"detail"}>
@@ -348,9 +348,10 @@ export default function OrderMenu({
                 : `${count} ${count === 1 ? "piatto" : "piatti"}, ${formatEuro(total)}`}
             </MdsText>
           </div>
-          <MdsButton onClick={() => setReviewing(true)}>
-            Rivedi e conferma
-          </MdsButton>
+          <MdsButton
+            onClick={() => setReviewing(true)}
+            label="Rivedi e conferma"
+          />
         </div>
       )}
 
@@ -363,7 +364,7 @@ export default function OrderMenu({
         <div
           slot="window"
           role="dialog"
-          className="box-border flex max-h-[85vh] w-full max-w-[47.5rem] flex-col gap-y-300 overflow-auto rounded-t-2xl bg-theme-default-07-primary-background p-600"
+          className="box-border flex max-h-[85vh] w-full max-w-[47.5rem] flex-col gap-y-300 overflow-auto rounded-t-lg bg-surface-overlay p-600"
         >
           <div className="flex items-center justify-between">
             <MdsText variant={"title"} typography={"h4"}>
@@ -373,9 +374,8 @@ export default function OrderMenu({
               variant="light"
               size="sm"
               onClick={() => setReviewing(false)}
-            >
-              Chiudi
-            </MdsButton>
+              label="Chiudi"
+            />
           </div>
 
           {lines.length === 0 && (
@@ -390,7 +390,7 @@ export default function OrderMenu({
             return (
               <div
                 key={line.dishId}
-                className="flex flex-col gap-y-200 border-0 border-b border-solid border-tone-neutral-08 pb-300"
+                className="flex flex-col gap-y-200 border-0 border-b border-solid border-border-muted pb-300"
               >
                 <div className="flex items-center justify-between gap-x-400">
                   <div className="flex flex-col">
@@ -434,17 +434,15 @@ export default function OrderMenu({
                   variant="light"
                   disabled={saving}
                   onClick={() => save(false)}
-                >
-                  Salva senza confermare
-                </MdsButton>
+                  label="Salva senza confermare"
+                />
                 <MdsButton
                   variant="secondary"
                   tone="weak"
                   disabled={saving}
                   onClick={() => save(true)}
-                >
-                  Ho scelto, conferma
-                </MdsButton>
+                  label="Ho scelto, conferma"
+                />
               </>
             ) : (
               hadDishes && (
@@ -452,16 +450,15 @@ export default function OrderMenu({
                   variant="error"
                   disabled={saving}
                   onClick={() => save(false)}
-                >
-                  Elimina l&apos;ordine
-                </MdsButton>
+                  label="Elimina l'ordine"
+                />
               )
             )}
           </div>
           <MdsText variant={"info"} typography={"detail"}>
             Confermando, chi ha aperto la comanda vede che hai finito.
           </MdsText>
-          {error && <MdsText className="text-status-error">{error}</MdsText>}
+          {error && <MdsText className="text-danger-fg">{error}</MdsText>}
         </div>
       </MdsModal>
     </div>

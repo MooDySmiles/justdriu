@@ -44,7 +44,7 @@ export default async function CommandPage({
         </MdsText>
         <MdsText variant={"info"}>Potrebbe essere stata eliminata.</MdsText>
         <Link href={"/dashboard"}>
-          <MdsButton variant="light">Tutte le comande</MdsButton>
+          <MdsButton variant="light" label="Tutte le comande" />
         </Link>
       </div>
     );
@@ -138,9 +138,8 @@ export default async function CommandPage({
                   variant="light"
                   size="sm"
                   icon="mi/outline/restaurant-menu"
-                >
-                  Aggiorna il menù dal messaggio
-                </MdsButton>
+                  label="Aggiorna il menù dal messaggio"
+                />
               </Link>
             }
           >
@@ -170,7 +169,7 @@ export default async function CommandPage({
         {people.map((person) => (
           <div
             key={person.id}
-            className="flex flex-col gap-y-100 border-0 border-b border-solid border-tone-neutral-08 py-300"
+            className="flex flex-col gap-y-100 border-0 border-b border-solid border-border-muted py-300"
           >
             <div className="flex flex-wrap items-center justify-between gap-200">
               <div className="flex items-center gap-x-200">
@@ -188,7 +187,8 @@ export default async function CommandPage({
                   </MdsText>
                 )}
               </div>
-              <div className="flex items-center gap-x-300">
+              {/* ml-auto: wrapped under the name on a phone, it stays on the right */}
+              <div className="ml-auto flex items-center gap-x-300">
                 {person.lines.length > 0 &&
                   (person.confirmed ? (
                     <MdsBadge variant="success">Ha scelto</MdsBadge>
@@ -198,11 +198,13 @@ export default async function CommandPage({
                 {acceptsOrders && person.mine && (
                   <Link
                     href={`/dashboard/command/${command.id}/order?order=${person.id}`}
-                    className="text-inherit no-underline"
                   >
-                    <MdsText className="font-semibold text-variant-primary-04">
-                      Modifica
-                    </MdsText>
+                    <MdsButton
+                      size="sm"
+                      tone="weak"
+                      icon="mi/outline/edit"
+                      label="Modifica"
+                    />
                   </Link>
                 )}
               </div>

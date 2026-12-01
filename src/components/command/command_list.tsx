@@ -22,7 +22,8 @@ export default function CommandList({
       ) : (
         <ul className="m-0 flex list-none flex-col gap-y-200 p-0">
           {commands.map((command) => (
-            <li key={command.id}>
+            // max-w-none: the reset of Magma gives a li the width of a line of prose
+            <li key={command.id} className="max-w-none">
               <CommandCard command={command} />
             </li>
           ))}

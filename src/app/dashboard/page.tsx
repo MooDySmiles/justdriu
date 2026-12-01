@@ -65,9 +65,8 @@ export default async function DashboardPage() {
           variant="secondary"
           tone="weak"
           icon="mi/baseline/add"
-        >
-          Nuova comanda
-        </MdsButton>
+          label="Nuova comanda"
+        />
       </Link>
 
       <CommandList

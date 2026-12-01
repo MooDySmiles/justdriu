@@ -1,7 +1,5 @@
 "use client";
 
-import "@/utils/mds_components";
-
 import GoogleAuth from "./google";
 import { MdsText } from "@maggioli-design-system/magma-react";
 

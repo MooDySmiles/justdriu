@@ -145,9 +145,8 @@ export default function MenuImport({
         icon="mi/outline/content-paste"
         disabled={!message.trim()}
         onClick={read}
-      >
-        Leggi il messaggio
-      </MdsButton>
+        label="Leggi il messaggio"
+      />
 
       {rows?.length === 0 && (
         <MdsText variant={"info"}>
@@ -231,9 +230,7 @@ export default function MenuImport({
               <MdsText
                 variant={"info"}
                 typography={"detail"}
-                className={
-                  row.include && !isValid(row) ? "text-status-error" : ""
-                }
+                className={row.include && !isValid(row) ? "text-danger-fg" : ""}
               >
                 {status(row)}
               </MdsText>
@@ -241,7 +238,7 @@ export default function MenuImport({
             </div>
           ))}
 
-          <div className="sticky bottom-0 z-10 flex flex-wrap items-center justify-between gap-200 rounded-lg bg-tone-neutral-09 p-400 shadow-md-up tablet:bottom-200">
+          <div className="sticky bottom-0 z-10 flex flex-wrap items-center justify-between gap-200 rounded-xs bg-surface-overlay p-400 shadow-md-up tablet:bottom-200">
             <MdsText className="font-semibold">
               {selected.length}{" "}
               {selected.length === 1 ? "modifica" : "modifiche"}
@@ -250,11 +247,10 @@ export default function MenuImport({
               variant="success"
               disabled={saving || selected.length === 0}
               onClick={save}
-            >
-              Aggiorna il menù
-            </MdsButton>
+              label="Aggiorna il menù"
+            />
           </div>
-          {error && <MdsText className="text-status-error">{error}</MdsText>}
+          {error && <MdsText className="text-danger-fg">{error}</MdsText>}
         </>
       )}
     </div>

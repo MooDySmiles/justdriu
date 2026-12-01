@@ -90,8 +90,8 @@ export default function CommandMessage({
         Messaggio per il locale
       </MdsText>
       {/* the message as it will look in the chat with the food provider */}
-      <div className="flex rounded-xl bg-tone-neutral-09 p-400">
-        <div className="ml-auto max-w-[32rem] whitespace-pre-wrap rounded-[14px_14px_4px_14px] bg-variant-primary-10 px-400 py-300 font-info text-variant-primary-01 shadow-sm">
+      <div className="flex rounded-md bg-surface-sunken p-400">
+        <div className="ml-auto max-w-[32rem] rounded-[14px_14px_4px_14px] bg-accent-surface-subtle px-400 py-300 font-info whitespace-pre-wrap text-fg-default shadow-xs">
           {message}
         </div>
       </div>
@@ -108,9 +108,8 @@ export default function CommandMessage({
           variant={isOrganizer ? "light" : "primary"}
           disabled={!hasDishes}
           onClick={() => void copy()}
-        >
-          Copia il messaggio
-        </MdsButton>
+          label="Copia il messaggio"
+        />
         {isOrganizer && (
           <MdsButton
             icon="mi/outline/send"
@@ -118,9 +117,8 @@ export default function CommandMessage({
             href={`https://wa.me/?text=${encodeURIComponent(message)}`}
             target="blank"
             disabled={!hasDishes}
-          >
-            Apri WhatsApp
-          </MdsButton>
+            label="Apri WhatsApp"
+          />
         )}
       </div>
 
@@ -133,18 +131,16 @@ export default function CommandMessage({
               icon="mi/outline/lock"
               disabled={!hasDishes || pending}
               onClick={send}
-            >
-              Segna come inviata e blocca le scelte
-            </MdsButton>
+              label="Segna come inviata e blocca le scelte"
+            />
           ) : (
             <MdsButton
               icon="mi/outline/lock-open"
               variant="light"
               disabled={pending}
               onClick={() => run(() => reopenCommand(commandId))}
-            >
-              Riapri la comanda
-            </MdsButton>
+              label="Riapri la comanda"
+            />
           )}
           <MdsButton
             icon="mi/outline/delete"
@@ -152,9 +148,8 @@ export default function CommandMessage({
             tone="weak"
             disabled={pending}
             onClick={remove}
-          >
-            Elimina comanda
-          </MdsButton>
+            label="Elimina comanda"
+          />
         </div>
       ) : (
         <MdsText variant={"info"} typography={"detail"}>
@@ -167,7 +162,7 @@ export default function CommandMessage({
           {feedback}
         </MdsText>
       )}
-      {error && <MdsText className="text-status-error">{error}</MdsText>}
+      {error && <MdsText className="text-danger-fg">{error}</MdsText>}
     </section>
   );
 }

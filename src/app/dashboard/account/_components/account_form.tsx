@@ -28,7 +28,7 @@ export default function AccountForm({
   return (
     <form
       onSubmit={submitWithoutReset(formAction)}
-      className="flex flex-col gap-y-400 rounded-xl border border-solid border-tone-neutral-08 p-600"
+      className="flex flex-col gap-y-400 rounded-md border border-solid border-border-muted bg-surface-raised p-600"
     >
       <MdsText variant={"title"} typography={"h3"}>
         Il tuo profilo
@@ -60,9 +60,7 @@ export default function AccountForm({
         <MdsInput type={"tel"} {...input("phone")} />
       </FormField>
 
-      <MdsButton className="self-start" disabled={pending}>
-        Salva
-      </MdsButton>
+      <MdsButton className="self-start" disabled={pending} label="Salva" />
     </form>
   );
 }

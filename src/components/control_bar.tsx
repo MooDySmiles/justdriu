@@ -12,7 +12,7 @@ export default async function ControlBar() {
 
   return (
     // TODO modificare nuovamente in justify-between quando e SE si rimetterà il menù laterale
-    <div className="flex justify-between bg-tone-neutral-09 px-400 py-250 items-center">
+    <div className="flex items-center justify-between bg-surface-raised px-400 py-250 shadow-md-sharp">
       <HomeBtn />
       {/* <mds-icon name="mi/outline/menu" class="cursor-pointer"></mds-icon> */}
       <div className="flex items-center gap-x-400">

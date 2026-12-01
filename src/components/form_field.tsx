@@ -24,7 +24,7 @@ export default function FormField({
         {label}
         {required && (
           <>
-            <span className="text-status-error" aria-hidden="true">
+            <span className="text-danger-fg" aria-hidden="true">
               {" "}
               *
             </span>
@@ -39,7 +39,7 @@ export default function FormField({
         </MdsText>
       )}
       {error && (
-        <MdsText typography={"detail"} className="text-status-error">
+        <MdsText typography={"detail"} className="text-danger-fg">
           {error}
         </MdsText>
       )}
@@ -51,7 +51,7 @@ export default function FormField({
 export function RequiredLegend() {
   return (
     <MdsText variant={"info"} typography={"detail"}>
-      I campi con <span className="text-status-error">*</span> sono obbligatori.
+      I campi con <span className="text-danger-fg">*</span> sono obbligatori.
     </MdsText>
   );
 }

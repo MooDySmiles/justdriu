@@ -1,6 +1,6 @@
 import CommandStatusBadge from "@/components/command/command_status_badge";
 import { appTime, orderDeadline } from "@/utils/date";
-import { MdsText } from "@maggioli-design-system/magma-react";
+import { MdsIcon, MdsText } from "@maggioli-design-system/magma-react";
 import Link from "next/link";
 import CommandRealtime from "./_components/command_realtime";
 import CommandTabs from "./_components/command_tabs";
@@ -34,9 +34,20 @@ export default async function CommandLayout({
       <CommandRealtime commandId={commandId} />
 
       <div className="flex flex-col gap-y-100">
-        <Link href={"/dashboard"} className="text-inherit no-underline">
-          <MdsText variant={"info"} typography={"detail"}>
-            ← Tutte le comande
+        <Link
+          href={"/dashboard"}
+          className="inline-flex items-center gap-x-100 self-start text-accent-fg no-underline transition-colors hover:text-accent-emphasis-active"
+        >
+          <MdsIcon
+            name="mi/baseline/arrow-back"
+            className="size-500 fill-current"
+          />
+          <MdsText
+            variant={"info"}
+            typography={"detail"}
+            className="font-semibold"
+          >
+            Tutte le comande
           </MdsText>
         </Link>
         <div className="flex items-center justify-between gap-x-200">

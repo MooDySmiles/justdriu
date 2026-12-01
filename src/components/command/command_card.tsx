@@ -51,12 +51,12 @@ export default async function CommandCard({
 
   return (
     <Link href={href} className="text-inherit no-underline">
-      <div className="grid grid-cols-[auto_1fr_auto] items-center gap-x-400 rounded-xl border border-solid border-tone-neutral-08 bg-tone-neutral-10 px-400 py-300 hover:border-variant-primary-06">
-        <div className="flex w-1200 flex-col items-center">
+      <div className="grid grid-cols-[auto_1fr_auto] items-center gap-x-400 rounded-md border border-solid border-border-muted bg-surface-raised px-400 py-300 hover:border-accent-border">
+        <div className="flex min-w-1200 flex-col items-center whitespace-nowrap">
           <MdsText
             variant={"title"}
             typography={"h4"}
-            className="text-variant-primary-04"
+            className="text-accent-fg"
           >
             {delivery.format("HH.mm")}
           </MdsText>

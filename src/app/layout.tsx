@@ -13,7 +13,8 @@ export default function RootLayout({
   children,
 }: Readonly<{ children: React.ReactNode }>) {
   return (
-    <html lang="it">
+    // light only, as before Magma 2: without a mode on <html> Magma follows a dark OS
+    <html lang="it" className="pref-theme-scheme-light">
       <body className="m-0 h-screen">
         <ClientGlobalsWrapper>
           <main className="h-full">{children}</main>

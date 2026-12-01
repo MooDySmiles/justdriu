@@ -69,7 +69,7 @@ export default function NewCommandPage() {
   return (
     <form
       onSubmit={submitWithoutReset(formAction)}
-      className="flex flex-col gap-y-400 rounded-xl border border-solid border-tone-neutral-08 p-600"
+      className="flex flex-col gap-y-400 rounded-md border border-solid border-border-muted bg-surface-raised p-600"
     >
       <MdsText variant={"title"} typography={"h3"}>
         Nuova comanda
@@ -90,7 +90,7 @@ export default function NewCommandPage() {
         </MdsInputSelect>
       </FormField>
 
-      <div className="grid grid-cols-2 gap-400 mobile:grid-cols-1">
+      <div className="grid grid-cols-2 gap-400 max-tablet:grid-cols-1">
         <FormField label="Giorno" required error={state.errors.commandDate}>
           <MdsInput type={"date"} min={today} {...input("commandDate")} />
         </FormField>
@@ -141,13 +141,14 @@ export default function NewCommandPage() {
       </FormField>
 
       <div className="flex flex-wrap gap-200">
-        <MdsButton variant="secondary" tone="weak" disabled={pending}>
-          Apri la comanda
-        </MdsButton>
+        <MdsButton
+          variant="secondary"
+          tone="weak"
+          disabled={pending}
+          label="Apri la comanda"
+        />
         <Link href={"/dashboard"}>
-          <MdsButton variant="light" type={"button"}>
-            Annulla
-          </MdsButton>
+          <MdsButton variant="light" type={"button"} label="Annulla" />
         </Link>
       </div>
     </form>

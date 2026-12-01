@@ -17,9 +17,9 @@ export default function CommandTabs({
   ];
 
   return (
-    // stays on top of the page while scrolling: grey like the top bar and with a shadow,
+    // stays on top of the page while scrolling: lifted over the canvas with a shadow,
     // edge to edge on a phone, a floating panel from the tablet up
-    <nav className="sticky top-0 z-10 -mx-400 flex bg-tone-neutral-09 px-400 shadow-md tablet:top-200 tablet:rounded-xl">
+    <nav className="sticky top-0 z-10 -mx-400 flex bg-surface-overlay px-400 shadow-md tablet:top-200 tablet:rounded-md">
       {tabs.map((tab) => {
         const active = pathname === tab.href;
         return (

@@ -6,7 +6,7 @@ export default function Notice({
   action,
 }: Readonly<{ children: React.ReactNode; action?: React.ReactNode }>) {
   return (
-    <div className="flex flex-wrap items-center justify-between gap-200 rounded-r-lg border-0 border-l-4 border-solid border-variant-secondary-08 bg-tone-neutral-09 px-400 py-300">
+    <div className="flex flex-wrap items-center justify-between gap-200 rounded-r-xs border-0 border-l-4 border-solid border-variant-secondary-08 bg-surface-raised px-400 py-300">
       <MdsText>{children}</MdsText>
       {action}
     </div>
