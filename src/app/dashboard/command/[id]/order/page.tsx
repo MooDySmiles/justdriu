@@ -1,4 +1,5 @@
 import CommandStatusBadge from "@/components/command/command_status_badge";
+import { appTime, orderDeadline } from "@/utils/date";
 import { MdsText } from "@maggioli-design-system/magma-react";
 import { getCommandWithProvider } from "@utils/supabase/api/command";
 import { getMenu } from "@utils/supabase/api/menu";
@@ -9,7 +10,6 @@ import {
 } from "@utils/supabase/api/order";
 import { getUserProfile } from "@utils/supabase/api/user";
 import { createClient } from "@utils/supabase/server";
-import dayjs from "dayjs";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import OrderMenu from "./_components/order_menu";
@@ -62,14 +62,23 @@ export default async function OrderPage({
     order = data;
   }
 
+  const delivery = appTime(command.delivery_datetime ?? undefined);
+  const deadline = orderDeadline(command.delivery_datetime, command.end_hour);
+
+  let lockedReason: string | null = null;
+  if (command.status !== "open")
+    lockedReason = "La comanda è già stata inviata: le scelte sono bloccate.";
+  else if (deadline?.isBefore(appTime()))
+    lockedReason = `Le scelte si sono chiuse alle ${deadline.format("HH:mm")}.`;
+
+  // fixed dishes plus the dishes of the day of the delivery date
   const { data: menu, error: menuError } = await getMenu(
     client,
     command.food_provider_id,
+    delivery.format("YYYY-MM-DD"),
   );
 
   if (menuError) throw new Error(menuError.message);
-
-  const delivery = dayjs(command.delivery_datetime);
 
   return (
     <div className="flex flex-col gap-y-400">
@@ -90,6 +99,7 @@ export default async function OrderPage({
         </div>
         <MdsText variant={"info"} typography={"label"}>
           Consegna alle {delivery.format("HH:mm")}, {command.delivery_address}
+          {deadline ? ` · Scelte entro le ${deadline.format("HH:mm")}` : ""}
         </MdsText>
       </div>
 
@@ -98,7 +108,7 @@ export default async function OrderPage({
         commandId={commandId}
         orderId={order?.id ?? null}
         guestName={guestName}
-        locked={command.status !== "open"}
+        lockedReason={lockedReason}
         menu={menu}
         initialConfirmed={order?.confirmed ?? false}
         initialLines={

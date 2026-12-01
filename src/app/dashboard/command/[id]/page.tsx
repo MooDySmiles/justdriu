@@ -4,6 +4,7 @@ import {
   PAYMENT_LABELS,
   type MessageOrder,
 } from "@/utils/command_message";
+import { appTime, orderDeadline } from "@/utils/date";
 import {
   MdsAvatar,
   MdsBadge,
@@ -16,7 +17,6 @@ import { getMenu } from "@utils/supabase/api/menu";
 import { getCommandOrders } from "@utils/supabase/api/order";
 import { getUserProfile } from "@utils/supabase/api/user";
 import { createClient } from "@utils/supabase/server";
-import dayjs from "dayjs";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import CommandMessage from "./_components/command_message";
@@ -77,6 +77,10 @@ export default async function CommandPage({
 
   const dishes = new Map(menu.map((dish) => [dish.dish_id, dish]));
   const isOpen = command.status === "open";
+  const deadline = orderDeadline(command.delivery_datetime, command.end_hour);
+  const deadlinePassed = !!deadline && deadline.isBefore(appTime());
+  // choices can change until the command is sent and the deadline is not passed
+  const acceptsOrders = isOpen && !deadlinePassed;
   const isOrganizer = command.organizer === user.id;
   const organizerName = organizer?.full_name ?? "Il coordinatore";
 
@@ -119,7 +123,7 @@ export default async function CommandPage({
     lines: person.lines,
   }));
 
-  const delivery = dayjs(command.delivery_datetime);
+  const delivery = appTime(command.delivery_datetime ?? undefined);
 
   return (
     <div className="flex h-full flex-col gap-y-600">
@@ -148,7 +152,7 @@ export default async function CommandPage({
         </MdsText>
       </div>
 
-      {isOpen ? (
+      {acceptsOrders ? (
         <Link
           href={`/dashboard/command/${command.id}/order`}
           className="self-start"
@@ -157,11 +161,29 @@ export default async function CommandPage({
             {myOrder ? "Modifica il tuo ordine" : "Scegli i piatti"}
           </MdsButton>
         </Link>
+      ) : isOpen ? (
+        <MdsText>
+          Le scelte si sono chiuse alle {deadline?.format("HH:mm")}.
+          {isOrganizer
+            ? " Puoi mandare il messaggio al locale dal fondo della pagina."
+            : ""}
+        </MdsText>
       ) : (
         <MdsText>
           La comanda è stata inviata: le scelte sono bloccate.
           {isOrganizer ? " Puoi riaprirla dal fondo della pagina." : ""}
         </MdsText>
+      )}
+
+      {isOpen && isOrganizer && (
+        <Link
+          href={`/dashboard/command/${command.id}/menu`}
+          className="self-start"
+        >
+          <MdsButton variant="light" icon="mi/outline/restaurant-menu">
+            Aggiorna il menù dal messaggio del locale
+          </MdsButton>
+        </Link>
       )}
 
       <section className="flex flex-col gap-y-300">
@@ -206,7 +228,7 @@ export default async function CommandPage({
                   ) : (
                     <MdsBadge variant="light">Sta scegliendo</MdsBadge>
                   ))}
-                {isOpen && person.mine && (
+                {acceptsOrders && person.mine && (
                   <Link
                     href={`/dashboard/command/${command.id}/order?order=${person.id}`}
                   >
@@ -250,7 +272,7 @@ export default async function CommandPage({
           </div>
         )}
 
-        {isOpen && <GuestOrderForm commandId={command.id} />}
+        {acceptsOrders && <GuestOrderForm commandId={command.id} />}
       </section>
 
       <CommandMessage

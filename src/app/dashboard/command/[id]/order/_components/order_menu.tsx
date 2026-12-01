@@ -4,6 +4,7 @@ import { saveOrder } from "@/server/orders";
 import { formatEuro } from "@/utils/command_message";
 import { inputText } from "@/utils/mds_input";
 import {
+  MdsBadge,
   MdsButton,
   MdsHr,
   MdsInput,
@@ -68,7 +69,7 @@ export default function OrderMenu({
   commandId,
   orderId,
   guestName,
-  locked,
+  lockedReason,
   menu,
   initialLines,
   initialConfirmed,
@@ -76,12 +77,13 @@ export default function OrderMenu({
   commandId: number;
   orderId: number | null;
   guestName: string | null;
-  /** the command was sent: the menu is read only */
-  locked: boolean;
+  /** why the menu is read only (command sent, deadline passed), null when choices are open */
+  lockedReason: string | null;
   menu: MenuDish[];
   initialLines: OrderLine[];
   initialConfirmed: boolean;
 }>) {
+  const locked = lockedReason !== null;
   const [lines, setLines] = useState(initialLines);
   const [search, setSearch] = useState("");
   const [category, setCategory] = useState<number | null>(null);
@@ -104,7 +106,12 @@ export default function OrderMenu({
       group.dishes.push(dish);
       byType.set(dish.type_id, group);
     }
-    return Array.from(byType.values()).sort((a, b) => a.id - b.id);
+    // categories with dishes of the day first, then in menu order
+    const hasSpecials = (group: Category) =>
+      group.dishes.some((dish) => dish.available_on !== null);
+    return Array.from(byType.values()).sort(
+      (a, b) => Number(hasSpecials(b)) - Number(hasSpecials(a)) || a.id - b.id,
+    );
   }, [menu]);
 
   // searching looks in every category
@@ -170,9 +177,7 @@ export default function OrderMenu({
   return (
     <div className="flex flex-col gap-y-400">
       {locked ? (
-        <MdsText>
-          La comanda è già stata inviata: le scelte sono bloccate.
-        </MdsText>
+        <MdsText>{lockedReason}</MdsText>
       ) : (
         <>
           {guestName && (
@@ -199,6 +204,7 @@ export default function OrderMenu({
 
       <div className="flex gap-x-200 overflow-x-auto pb-100">
         <MdsButton
+          className="shrink-0"
           size="sm"
           tone={category === null ? "strong" : "weak"}
           onClick={() => setCategory(null)}
@@ -208,6 +214,7 @@ export default function OrderMenu({
         {categories.map((group) => (
           <MdsButton
             key={group.id}
+            className="shrink-0"
             size="sm"
             tone={category === group.id ? "strong" : "weak"}
             onClick={() => setCategory(group.id)}
@@ -232,7 +239,12 @@ export default function OrderMenu({
             <div key={dish.dish_id} className="flex flex-col gap-y-200">
               <div className="flex items-center justify-between gap-x-400">
                 <div className="flex flex-col">
-                  <MdsText className="font-semibold">{dish.name}</MdsText>
+                  <div className="flex items-center gap-x-200">
+                    <MdsText className="font-semibold">{dish.name}</MdsText>
+                    {dish.available_on && (
+                      <MdsBadge variant="orange">Del giorno</MdsBadge>
+                    )}
+                  </div>
                   {dish.description && (
                     <MdsText variant={"info"} typography={"detail"}>
                       {dish.description}
@@ -257,7 +269,7 @@ export default function OrderMenu({
       ))}
 
       <MdsText variant={"info"} typography={"detail"}>
-        Prezzi dal listino online del locale: al banco potrebbero essere
+        Prezzi dall&apos;ultimo menù del locale: al banco potrebbero essere
         diversi.
       </MdsText>
 
