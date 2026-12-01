@@ -7,6 +7,7 @@ import {
   updateCommandStatus,
   type MyCommands,
 } from "@utils/supabase/api/command";
+import { fromAppTime } from "@/utils/date";
 import { getUserProfile } from "@utils/supabase/api/user";
 import { createClient } from "@utils/supabase/server";
 import { revalidatePath } from "next/cache";
@@ -95,8 +96,10 @@ export async function saveCommand(_: any, formData: FormData) {
 
   const organizer = user.id;
   const food_provider_id = parseInt(formData.get("commandFoodProvider") as string);
-  const delivery_datetime = new Date(
-    `${formData.get("commandDate") as string} ${formData.get("commandTime") as string}`,
+  // the form is filled in Italian time, whatever the time zone of the server
+  const delivery_datetime = fromAppTime(
+    formData.get("commandDate") as string,
+    formData.get("commandTime") as string,
   ).toISOString();
   const delivery_address = formData.get("commandAddress") as string;
   const end_hour = formData.get("endHour") as string;

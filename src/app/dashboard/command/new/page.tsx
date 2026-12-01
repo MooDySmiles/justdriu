@@ -3,6 +3,7 @@
 import { saveCommand } from "@/server/commands";
 import { getFoodProviders } from "@/server/food_provider";
 import { PAYMENT_LABELS } from "@/utils/command_message";
+import { appTime } from "@/utils/date";
 import { MdsButton, MdsHr, MdsInput, MdsInputSelect, MdsText } from "@maggioli-design-system/magma-react";
 import { getUserProfile } from "@utils/supabase/api/user";
 import { createClient } from "@utils/supabase/client";
@@ -16,7 +17,7 @@ export default function NewCommandPage() {
     useState<Tables<"food_provider">[]>();
   const [state, formAction] = useActionState(saveCommand, { errors: {} });
 
-  const today = new Date().toISOString().split("T")[0];
+  const today = appTime().format("YYYY-MM-DD");
 
   useEffect(() => {
     const client = createClient();

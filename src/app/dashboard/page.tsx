@@ -3,14 +3,14 @@ import { getMyCommands } from "@/server/commands";
 import { MdsIcon, MdsText } from "@maggioli-design-system/magma-react";
 import { getCommandsSince } from "@utils/supabase/api/command";
 import { createClient } from "@utils/supabase/server";
-import dayjs from "dayjs";
+import { appTime } from "@/utils/date";
 import Link from "next/link";
 
 export default async function DashboardPage() {
   const client = await createClient();
   const { organizer, participant, error } = await getMyCommands();
 
-  const today = dayjs().startOf("day");
+  const today = appTime().startOf("day");
   const { data: upcoming, error: upcomingError } = await getCommandsSince(
     client,
     today.toISOString(),
@@ -26,7 +26,7 @@ export default async function DashboardPage() {
   const sentToday = upcoming.filter(
     (command) =>
       command.status === "sent" &&
-      dayjs(command.delivery_datetime).isBefore(today.add(1, "day")),
+      appTime(command.delivery_datetime ?? undefined).isBefore(today.add(1, "day")),
   );
 
   return (

@@ -1,4 +1,5 @@
 import { MdsCard, MdsCardContent, MdsIcon, MdsText } from "@maggioli-design-system/magma-react";
+import { appTime } from "@/utils/date";
 import { getFoodProvider } from "@utils/supabase/api/food_provider";
 import { getUserProfile } from "@utils/supabase/api/user";
 import CommandStatusBadge from "./command_status_badge";
@@ -34,7 +35,7 @@ export default async function CommandCard({
     <MdsCard className="w-5600 bg-tone-neutral-10 mobile:w-4000" autoGrid>
       <MdsCardContent className="flex flex-col items-start justify-between gap-y-300 p-600">
         <MdsText className="self-center" typography={"h3"} variant={"title"}>
-          {dayjs(command.delivery_datetime).format("DD/MM/YYYY HH:mm")}
+          {appTime(command.delivery_datetime ?? undefined).format("DD/MM/YYYY HH:mm")}
           {/* {new Date(command.delivery_datetime!).toLocaleString("it")} */}
         </MdsText>
         <div className="flex w-full items-center justify-between gap-x-250">
