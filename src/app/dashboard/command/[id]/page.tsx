@@ -255,7 +255,7 @@ export default async function CommandPage({
         )}
       </section>
 
-      {/* only who opened the command sends the message: the others don't receive it */}
+      {/* only who created the command sends the message: the others don't receive it */}
       {isOrganizer ? (
         <CommandMessage
           commandId={command.id}
@@ -272,7 +272,7 @@ export default async function CommandPage({
         />
       ) : (
         <MdsText variant={"info"} typography={"detail"}>
-          Il messaggio per il locale lo invia {organizerName}, che ha aperto la
+          Il messaggio per il locale lo invia {organizerName}, che ha creato la
           comanda.
         </MdsText>
       )}

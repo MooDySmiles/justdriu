@@ -456,7 +456,7 @@ export default function OrderMenu({
             )}
           </div>
           <MdsText variant={"info"} typography={"detail"}>
-            Confermando, chi ha aperto la comanda vede che hai finito.
+            Confermando, chi ha creato la comanda vede che hai finito.
           </MdsText>
           {error && <MdsText className="text-danger-fg">{error}</MdsText>}
         </div>

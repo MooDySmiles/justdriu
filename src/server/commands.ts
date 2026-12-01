@@ -144,7 +144,7 @@ async function setCommandStatus(
   const { data, error } = await updateCommandStatus(client, commandId, status);
 
   if (error) return { error: error.message };
-  if (!data?.length) return { error: "Solo chi ha aperto la comanda può cambiarne lo stato" };
+  if (!data?.length) return { error: "Solo chi ha creato la comanda può cambiarne lo stato" };
 
   revalidatePath(`/dashboard/command/${commandId}`);
   revalidatePath("/dashboard");
@@ -156,7 +156,7 @@ export async function removeCommand(commandId: number): Promise<CommandActionRes
   const { data, error } = await deleteCommand(client, commandId);
 
   if (error) return { error: error.message };
-  if (!data?.length) return { error: "Solo chi ha aperto la comanda può eliminarla" };
+  if (!data?.length) return { error: "Solo chi ha creato la comanda può eliminarla" };
 
   revalidatePath("/dashboard");
   redirect("/dashboard");

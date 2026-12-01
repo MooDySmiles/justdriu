@@ -37,7 +37,7 @@ export default async function MenuImportPage({
   if (command.organizer !== user.id || command.status !== "open") {
     return (
       <Notice>
-        Solo chi ha aperto la comanda può aggiornare il menù, finché è aperta.
+        Solo chi ha creato la comanda può aggiornare il menù, finché è aperta.
       </Notice>
     );
   }

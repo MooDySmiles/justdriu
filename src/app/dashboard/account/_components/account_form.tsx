@@ -55,7 +55,7 @@ export default function AccountForm({
       <FormField
         label="Telefono"
         error={state.errors.phone}
-        hint="Proposto quando apri una comanda: finisce nel messaggio per il locale."
+        hint="Proposto quando crei una comanda: finisce nel messaggio per il locale."
       >
         <MdsInput type={"tel"} {...input("phone")} />
       </FormField>

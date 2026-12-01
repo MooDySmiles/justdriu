@@ -90,7 +90,7 @@ export default async function OrderPage({
           sharedBy={
             isOrganizer
               ? "te"
-              : (organizer?.full_name ?? "chi ha aperto la comanda")
+              : (organizer?.full_name ?? "chi ha creato la comanda")
           }
         />
       )}
