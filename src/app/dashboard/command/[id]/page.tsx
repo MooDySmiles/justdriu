@@ -248,21 +248,27 @@ export default async function CommandPage({
         )}
       </section>
 
-      <CommandMessage
-        commandId={command.id}
-        status={command.status}
-        isOrganizer={isOrganizer}
-        organizerName={organizerName}
-        unconfirmed={withDishes.length - confirmedCount}
-        header={{
-          deliveryTime: delivery.format("HH.mm"),
-          deliveryAddress: command.delivery_address ?? "",
-          contactName: organizer?.full_name ?? "",
-          contactPhone: command.contact_phone ?? "",
-          paymentMethod: command.payment_method,
-        }}
-        orders={messageOrders}
-      />
+      {/* only who opened the command sends the message: the others don't receive it */}
+      {isOrganizer ? (
+        <CommandMessage
+          commandId={command.id}
+          status={command.status}
+          unconfirmed={withDishes.length - confirmedCount}
+          header={{
+            deliveryTime: delivery.format("HH.mm"),
+            deliveryAddress: command.delivery_address ?? "",
+            contactName: organizer?.full_name ?? "",
+            contactPhone: command.contact_phone ?? "",
+            paymentMethod: command.payment_method,
+          }}
+          orders={messageOrders}
+        />
+      ) : (
+        <MdsText variant={"info"} typography={"detail"}>
+          Il messaggio per il locale lo invia {organizerName}, che ha aperto la
+          comanda.
+        </MdsText>
+      )}
     </div>
   );
 }
