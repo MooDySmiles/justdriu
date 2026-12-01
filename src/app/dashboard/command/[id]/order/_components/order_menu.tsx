@@ -69,6 +69,68 @@ function Stepper({
   );
 }
 
+/**
+ * Filters of the menu by category. On a phone they scroll sideways, faded at the
+ * edges where they continue; from the tablet up they wrap, all in sight.
+ */
+function CategoryChips({
+  categories,
+  selected,
+  chosen,
+  onSelect,
+}: Readonly<{
+  categories: Category[];
+  /** undefined while searching, which looks in every category */
+  selected: number | null | undefined;
+  /** dishes chosen by category */
+  chosen: Map<number, number>;
+  onSelect: (category: number | null) => void;
+}>) {
+  const chips = [{ id: null, name: "Tutto" }, ...categories];
+
+  return (
+    <div
+      role="group"
+      aria-label="Categorie del menù"
+      className="-mx-400 flex scroll-px-400 gap-200 overflow-x-auto px-400 py-50 [mask-image:linear-gradient(to_right,transparent,black_1rem,black_calc(100%_-_1rem),transparent)] [scrollbar-width:none] tablet:mx-0 tablet:flex-wrap tablet:px-0 tablet:[mask-image:none] [&::-webkit-scrollbar]:hidden"
+    >
+      {chips.map((chip) => {
+        const active = chip.id === selected;
+        const count = chip.id === null ? 0 : (chosen.get(chip.id) ?? 0);
+        return (
+          <button
+            key={chip.id ?? "all"}
+            type="button"
+            aria-pressed={active}
+            onClick={(event) => {
+              onSelect(chip.id);
+              event.currentTarget.scrollIntoView({
+                behavior: "smooth",
+                block: "nearest",
+                inline: "nearest",
+              });
+            }}
+            // relative: keeps the sr-only text inside the scrolling row, otherwise it widens the page
+            className={`relative flex shrink-0 cursor-pointer items-center gap-x-100 whitespace-nowrap rounded-full border border-solid px-300 py-100 font-info text-size-info-detail font-semibold transition-colors ${
+              active
+                ? "border-variant-primary-04 bg-variant-primary-04 text-variant-primary-10"
+                : "border-tone-neutral-08 bg-tone-neutral-10 text-tone-neutral-02 hover:border-variant-primary-07 hover:bg-variant-primary-10"
+            }`}
+          >
+            {chip.name}
+            {count > 0 && (
+              <span className="min-w-[1.25rem] rounded-full bg-variant-secondary-09 px-100 text-center text-size-info-label leading-[1.25rem] text-variant-secondary-01">
+                {count}
+                <span className="sr-only"> scelti</span>
+              </span>
+            )}
+          </button>
+        );
+      })}
+    </div>
+  );
+}
+
 export default function OrderMenu({
   commandId,
   orderId,
@@ -170,6 +232,13 @@ export default function OrderMenu({
     });
   }
 
+  const chosen = new Map<number, number>();
+  for (const line of lines) {
+    const type = dishes.get(line.dishId)?.type_id;
+    if (type !== undefined)
+      chosen.set(type, (chosen.get(type) ?? 0) + line.quantity);
+  }
+
   const count = lines.reduce((sum, line) => sum + line.quantity, 0);
   const total = lines.reduce(
     (sum, line) => sum + (dishes.get(line.dishId)?.price ?? 0) * line.quantity,
@@ -206,27 +275,16 @@ export default function OrderMenu({
         onMdsInputChange={(event) => setSearch(inputText(event))}
       />
 
-      <div className="-mx-400 flex gap-x-200 overflow-x-auto px-400 pb-100">
-        <MdsButton
-          className="shrink-0"
-          size="sm"
-          tone={category === null ? "strong" : "ghost"}
-          onClick={() => setCategory(null)}
-        >
-          Tutto
-        </MdsButton>
-        {categories.map((group) => (
-          <MdsButton
-            key={group.id}
-            className="shrink-0"
-            size="sm"
-            tone={category === group.id ? "strong" : "ghost"}
-            onClick={() => setCategory(group.id)}
-          >
-            {group.name}
-          </MdsButton>
-        ))}
-      </div>
+      <CategoryChips
+        categories={categories}
+        selected={query ? undefined : category}
+        chosen={chosen}
+        onSelect={(id) => {
+          // a category ends the search, otherwise choosing it would show nothing new
+          setCategory(id);
+          setSearch("");
+        }}
+      />
 
       {visible.length === 0 && (
         <MdsText variant={"info"}>
