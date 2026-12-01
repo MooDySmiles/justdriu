@@ -3,6 +3,7 @@ import { appTime, orderDeadline } from "@/utils/date";
 import { MdsIcon, MdsText } from "@maggioli-design-system/magma-react";
 import Link from "next/link";
 import CommandRealtime from "./_components/command_realtime";
+import CommandShare from "./_components/command_share";
 import CommandTabs from "./_components/command_tabs";
 import { getPageCommand, getPageOrders } from "./_lib/data";
 
@@ -61,6 +62,12 @@ export default async function CommandLayout({
           {command.delivery_address}
           {deadline ? ` · scelte entro le ${deadline.format("HH.mm")}` : ""}
         </MdsText>
+        <div className="pt-100">
+          <CommandShare
+            commandId={commandId}
+            providerName={command.food_provider?.name ?? "il locale"}
+          />
+        </div>
       </div>
 
       <CommandTabs commandId={commandId} people={people} />

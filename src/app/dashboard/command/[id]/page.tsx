@@ -168,8 +168,8 @@ export default async function CommandPage({
 
         {people.length === 0 && (
           <MdsText variant={"info"} className="py-300">
-            Ancora nessuno. Avvisa i colleghi di aprire la comanda da questa
-            pagina.
+            Ancora nessuno. Manda il link ai colleghi con «Condividi la
+            comanda».
           </MdsText>
         )}
 
