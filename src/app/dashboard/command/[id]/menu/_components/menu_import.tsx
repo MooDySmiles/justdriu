@@ -241,7 +241,7 @@ export default function MenuImport({
             </div>
           ))}
 
-          <div className="sticky bottom-0 flex flex-wrap items-center justify-between gap-200 rounded-lg bg-tone-neutral-09 p-400">
+          <div className="sticky bottom-0 z-10 flex flex-wrap items-center justify-between gap-200 rounded-lg bg-tone-neutral-09 p-400 shadow-md-up tablet:bottom-200">
             <MdsText className="font-semibold">
               {selected.length}{" "}
               {selected.length === 1 ? "modifica" : "modifiche"}

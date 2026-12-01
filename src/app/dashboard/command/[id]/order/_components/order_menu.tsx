@@ -338,7 +338,8 @@ export default function OrderMenu({
       </MdsText>
 
       {!locked && (count > 0 || hadDishes) && (
-        <div className="sticky bottom-0 -mx-400 flex items-center justify-between gap-x-400 border-0 border-t border-solid border-tone-neutral-08 bg-theme-default-07-primary-background px-400 py-300">
+        // stays on top of the menu while scrolling, like the tabs
+        <div className="sticky bottom-0 z-10 -mx-400 flex items-center justify-between gap-x-400 bg-tone-neutral-09 px-400 py-300 shadow-md-up tablet:bottom-200 tablet:rounded-xl">
           <div className="flex flex-col">
             <MdsText className="font-semibold">{title}</MdsText>
             <MdsText variant={"info"} typography={"detail"}>

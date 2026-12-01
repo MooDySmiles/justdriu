@@ -22,8 +22,12 @@ export default {
         'justdriu-08': 'rgb(var(--justdriu-08))',
         'justdriu-09': 'rgb(var(--justdriu-09))',
         'justdriu-10': 'rgb(var(--justdriu-10))',
-        'justdriu': 'rgb(var(--justdriu))',  
-      }
+        'justdriu': 'rgb(var(--justdriu))',
+      },
+      boxShadow: {
+        // shadow-md cast upwards, for the bars that stay at the bottom of the screen
+        'md-up': '0 -4px 6px -1px rgb(0 0 0 / 0.1), 0 -2px 4px -2px rgb(0 0 0 / 0.1)',
+      },
     }
   },
   plugins: [],
