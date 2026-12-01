@@ -1,30 +1,33 @@
-import Link from "next/link";
-import { Fragment } from "react";
+import { MdsText } from "@maggioli-design-system/magma-react";
 import { type Tables } from "types/database";
 import CommandCard from "./command_card";
-import { MdsText } from "@maggioli-design-system/magma-react";
 
-export default async function CommandList({
+export default function CommandList({
   title,
   commands,
+  empty,
 }: Readonly<{
   title: string;
   commands: Tables<"command">[];
+  /** shown when there are no commands; without it the list is still shown empty */
+  empty?: string;
 }>) {
   return (
-    <Fragment>
-      <MdsText typography="h2">{title}</MdsText>
-      <div className="flex flex-wrap gap-y-600 mobile:justify-between tablet:gap-x-600">
-        {commands?.map((command: Tables<"command">) => (
-          <Link
-            key={command.id}
-            href={`dashboard/command/${command.id}`}
-            className="text-inherit no-underline"
-          >
-            <CommandCard command={command} />
-          </Link>
-        ))}
-      </div>
-    </Fragment>
+    <section className="flex flex-col gap-y-300">
+      <MdsText variant={"title"} typography={"h4"}>
+        {title}
+      </MdsText>
+      {commands.length === 0 && empty ? (
+        <MdsText variant={"info"}>{empty}</MdsText>
+      ) : (
+        <ul className="m-0 flex list-none flex-col gap-y-200 p-0">
+          {commands.map((command) => (
+            <li key={command.id}>
+              <CommandCard command={command} />
+            </li>
+          ))}
+        </ul>
+      )}
+    </section>
   );
 }

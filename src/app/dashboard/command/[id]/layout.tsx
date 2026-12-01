@@ -1,0 +1,60 @@
+import CommandStatusBadge from "@/components/command/command_status_badge";
+import { appTime, orderDeadline } from "@/utils/date";
+import { MdsText } from "@maggioli-design-system/magma-react";
+import Link from "next/link";
+import CommandRealtime from "./_components/command_realtime";
+import CommandTabs from "./_components/command_tabs";
+import { getPageCommand, getPageOrders } from "./_lib/data";
+
+/** Header shared by the pages of a command: food provider, delivery, tabs */
+export default async function CommandLayout({
+  children,
+  params,
+}: Readonly<{
+  children: React.ReactNode;
+  params: Promise<{ id: string }>;
+}>) {
+  const { id } = await params;
+  const commandId = Number(id);
+  if (!Number.isInteger(commandId)) return children;
+
+  const { data: command } = await getPageCommand(commandId);
+  // the pages show "not found"
+  if (!command) return children;
+
+  const { data: orders } = await getPageOrders(commandId);
+  const people = (orders ?? []).filter(
+    (order) => order.order_dish.length > 0,
+  ).length;
+  const delivery = appTime(command.delivery_datetime ?? undefined);
+  const deadline = orderDeadline(command.delivery_datetime, command.end_hour);
+
+  return (
+    <div className="flex flex-col gap-y-400">
+      <CommandRealtime commandId={commandId} />
+
+      <div className="flex flex-col gap-y-100">
+        <Link href={"/dashboard"} className="text-inherit no-underline">
+          <MdsText variant={"info"} typography={"detail"}>
+            ← Tutte le comande
+          </MdsText>
+        </Link>
+        <div className="flex items-center justify-between gap-x-200">
+          <MdsText variant={"title"} typography={"h3"}>
+            {command.food_provider?.name ?? "Locale"}
+          </MdsText>
+          <CommandStatusBadge status={command.status} />
+        </div>
+        <MdsText variant={"info"} typography={"detail"}>
+          Consegna {delivery.format("DD/MM")} alle {delivery.format("HH.mm")} ·{" "}
+          {command.delivery_address}
+          {deadline ? ` · scelte entro le ${deadline.format("HH.mm")}` : ""}
+        </MdsText>
+      </div>
+
+      <CommandTabs commandId={commandId} people={people} />
+
+      {children}
+    </div>
+  );
+}

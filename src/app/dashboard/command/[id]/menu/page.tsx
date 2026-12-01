@@ -1,11 +1,11 @@
+import Notice from "@/components/notice";
 import { appTime } from "@/utils/date";
-import { MdsButton, MdsText } from "@maggioli-design-system/magma-react";
-import { getCommandWithProvider } from "@utils/supabase/api/command";
+import { MdsText } from "@maggioli-design-system/magma-react";
 import { getMenu } from "@utils/supabase/api/menu";
 import { getUserProfile } from "@utils/supabase/api/user";
 import { createClient } from "@utils/supabase/server";
-import Link from "next/link";
 import { notFound } from "next/navigation";
+import { getPageCommand } from "../_lib/data";
 import MenuImport from "./_components/menu_import";
 
 /**
@@ -27,36 +27,16 @@ export default async function MenuImportPage({
 
   if (!user) throw new Error("Unauthorized");
 
-  const { data: command, error } = await getCommandWithProvider(
-    client,
-    commandId,
-  );
+  const { data: command, error } = await getPageCommand(commandId);
 
   if (error) throw new Error(error.message);
   if (!command?.food_provider_id) notFound();
 
-  const back = (
-    <Link
-      href={`/dashboard/command/${commandId}`}
-      className="text-inherit no-underline"
-    >
-      <MdsText variant={"info"} typography={"detail"}>
-        ← Torna alla comanda
-      </MdsText>
-    </Link>
-  );
-
   if (command.organizer !== user.id || command.status !== "open") {
     return (
-      <div className="flex flex-col gap-y-200">
-        {back}
-        <MdsText>
-          Solo chi ha aperto la comanda può aggiornare il menù, finché è aperta.
-        </MdsText>
-        <Link href={`/dashboard/command/${commandId}`}>
-          <MdsButton variant="light">Torna alla comanda</MdsButton>
-        </Link>
-      </div>
+      <Notice>
+        Solo chi ha aperto la comanda può aggiornare il menù, finché è aperta.
+      </Notice>
     );
   }
 
@@ -72,11 +52,10 @@ export default async function MenuImportPage({
   return (
     <div className="flex flex-col gap-y-400">
       <div className="flex flex-col gap-y-100">
-        {back}
-        <MdsText variant={"title"} typography={"h3"}>
-          Aggiorna il menù di {command.food_provider?.name ?? "questo locale"}
+        <MdsText variant={"title"} typography={"h4"}>
+          Aggiorna il menù dal messaggio del locale
         </MdsText>
-        <MdsText variant={"info"} typography={"label"}>
+        <MdsText variant={"info"} typography={"detail"}>
           Incolla il messaggio che il locale manda su WhatsApp. I prezzi
           aggiornano il menù, i piatti nuovi diventano piatti del giorno del{" "}
           {delivery.format("DD/MM/YYYY")}. Controlla le righe prima di salvare.

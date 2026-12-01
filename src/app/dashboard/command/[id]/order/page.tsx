@@ -1,7 +1,4 @@
-import CommandStatusBadge from "@/components/command/command_status_badge";
 import { appTime, orderDeadline } from "@/utils/date";
-import { MdsText } from "@maggioli-design-system/magma-react";
-import { getCommandWithProvider } from "@utils/supabase/api/command";
 import { getMenu } from "@utils/supabase/api/menu";
 import {
   getMyOrder,
@@ -10,12 +7,12 @@ import {
 } from "@utils/supabase/api/order";
 import { getUserProfile } from "@utils/supabase/api/user";
 import { createClient } from "@utils/supabase/server";
-import Link from "next/link";
 import { notFound } from "next/navigation";
+import { getPageCommand } from "../_lib/data";
 import OrderMenu from "./_components/order_menu";
 
 /**
- * Menu of the food provider of a command, where a user chooses their dishes.
+ * "Scegli" tab: menu of the food provider of a command, where a user chooses their dishes.
  * `?order=<id>` edits an order of the user (their own or one for a guest),
  * `?guest=<name>` starts an order for a colleague without access.
  */
@@ -37,10 +34,7 @@ export default async function OrderPage({
 
   if (!user) throw new Error("Unauthorized");
 
-  const { data: command, error } = await getCommandWithProvider(
-    client,
-    commandId,
-  );
+  const { data: command, error } = await getPageCommand(commandId);
 
   if (error) throw new Error(error.message);
   if (!command?.food_provider_id) notFound();
@@ -81,44 +75,21 @@ export default async function OrderPage({
   if (menuError) throw new Error(menuError.message);
 
   return (
-    <div className="flex flex-col gap-y-400">
-      <div className="flex flex-col gap-y-100">
-        <Link
-          href={`/dashboard/command/${commandId}`}
-          className="text-inherit no-underline"
-        >
-          <MdsText variant={"info"} typography={"detail"}>
-            ← Torna alla comanda
-          </MdsText>
-        </Link>
-        <div className="flex items-center justify-between gap-x-200">
-          <MdsText variant={"title"} typography={"h3"}>
-            {command.food_provider?.name ?? "Menu"}
-          </MdsText>
-          <CommandStatusBadge status={command.status} />
-        </div>
-        <MdsText variant={"info"} typography={"label"}>
-          Consegna alle {delivery.format("HH:mm")}, {command.delivery_address}
-          {deadline ? ` · Scelte entro le ${deadline.format("HH:mm")}` : ""}
-        </MdsText>
-      </div>
-
-      <OrderMenu
-        key={order?.id ?? guestName ?? "mine"}
-        commandId={commandId}
-        orderId={order?.id ?? null}
-        guestName={guestName}
-        lockedReason={lockedReason}
-        menu={menu}
-        initialConfirmed={order?.confirmed ?? false}
-        initialLines={
-          order?.order_dish.map((line) => ({
-            dishId: line.dish_id,
-            quantity: line.quantity ?? 1,
-            note: line.note ?? "",
-          })) ?? []
-        }
-      />
-    </div>
+    <OrderMenu
+      key={order?.id ?? guestName ?? "mine"}
+      commandId={commandId}
+      orderId={order?.id ?? null}
+      guestName={guestName}
+      lockedReason={lockedReason}
+      menu={menu}
+      initialConfirmed={order?.confirmed ?? false}
+      initialLines={
+        order?.order_dish.map((line) => ({
+          dishId: line.dish_id,
+          quantity: line.quantity ?? 1,
+          note: line.note ?? "",
+        })) ?? []
+      }
+    />
   );
 }

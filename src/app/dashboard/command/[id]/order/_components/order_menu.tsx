@@ -1,12 +1,12 @@
 "use client";
 
+import Notice from "@/components/notice";
 import { saveOrder } from "@/server/orders";
 import { formatEuro } from "@/utils/command_message";
 import { inputText } from "@/utils/mds_input";
 import {
   MdsBadge,
   MdsButton,
-  MdsHr,
   MdsInput,
   MdsModal,
   MdsText,
@@ -39,6 +39,9 @@ function Stepper({
   if (quantity === 0) {
     return (
       <MdsButton
+        className="shrink-0"
+        variant="secondary"
+        tone="weak"
         icon="mi/baseline/add"
         aria-label={`Aggiungi ${label}`}
         onClick={() => onChange(1)}
@@ -46,10 +49,10 @@ function Stepper({
     );
   }
   return (
-    <div className="flex items-center gap-x-200">
+    <div className="flex shrink-0 items-center gap-x-100 rounded-full bg-variant-primary-10 p-50">
       <MdsButton
+        tone="quiet"
         icon="mi/baseline/remove"
-        variant="light"
         aria-label={`Togli ${label}`}
         onClick={() => onChange(-1)}
       />
@@ -57,6 +60,7 @@ function Stepper({
         {quantity}
       </MdsText>
       <MdsButton
+        tone="quiet"
         icon="mi/baseline/add"
         aria-label={`Aggiungi un altro ${label}`}
         onClick={() => onChange(1)}
@@ -177,19 +181,19 @@ export default function OrderMenu({
   return (
     <div className="flex flex-col gap-y-400">
       {locked ? (
-        <MdsText>{lockedReason}</MdsText>
+        <Notice>{lockedReason}</Notice>
       ) : (
         <>
           {guestName && (
-            <MdsText>
+            <Notice>
               Stai ordinando per <strong>{guestName}</strong>.
-            </MdsText>
+            </Notice>
           )}
           {initialConfirmed && (
-            <MdsText variant={"info"} typography={"detail"}>
+            <Notice>
               Hai già confermato: puoi cambiare le scelte finché la comanda è
               aperta.
-            </MdsText>
+            </Notice>
           )}
         </>
       )}
@@ -202,11 +206,11 @@ export default function OrderMenu({
         onMdsInputChange={(event) => setSearch(inputText(event))}
       />
 
-      <div className="flex gap-x-200 overflow-x-auto pb-100">
+      <div className="-mx-400 flex gap-x-200 overflow-x-auto px-400 pb-100">
         <MdsButton
           className="shrink-0"
           size="sm"
-          tone={category === null ? "strong" : "weak"}
+          tone={category === null ? "strong" : "ghost"}
           onClick={() => setCategory(null)}
         >
           Tutto
@@ -216,7 +220,7 @@ export default function OrderMenu({
             key={group.id}
             className="shrink-0"
             size="sm"
-            tone={category === group.id ? "strong" : "weak"}
+            tone={category === group.id ? "strong" : "ghost"}
             onClick={() => setCategory(group.id)}
           >
             {group.name}
@@ -231,12 +235,15 @@ export default function OrderMenu({
       )}
 
       {visible.map((group) => (
-        <section key={group.id} className="flex flex-col gap-y-200">
-          <MdsText variant={"title"} typography={"h5"}>
+        <section key={group.id} className="flex flex-col">
+          <MdsText variant={"title"} typography={"h5"} className="pt-200">
             {group.name}
           </MdsText>
           {group.dishes.map((dish) => (
-            <div key={dish.dish_id} className="flex flex-col gap-y-200">
+            <div
+              key={dish.dish_id}
+              className="border-0 border-b border-solid border-tone-neutral-08 py-300"
+            >
               <div className="flex items-center justify-between gap-x-400">
                 <div className="flex flex-col">
                   <div className="flex items-center gap-x-200">
@@ -262,7 +269,6 @@ export default function OrderMenu({
                   />
                 )}
               </div>
-              <MdsHr />
             </div>
           ))}
         </section>
@@ -274,7 +280,7 @@ export default function OrderMenu({
       </MdsText>
 
       {!locked && (count > 0 || hadDishes) && (
-        <div className="sticky bottom-0 flex items-center justify-between gap-x-400 rounded-lg bg-tone-neutral-09 p-400">
+        <div className="sticky bottom-0 -mx-400 flex items-center justify-between gap-x-400 border-0 border-t border-solid border-tone-neutral-08 bg-theme-default-07-primary-background px-400 py-300">
           <div className="flex flex-col">
             <MdsText className="font-semibold">{title}</MdsText>
             <MdsText variant={"info"} typography={"detail"}>
@@ -291,12 +297,14 @@ export default function OrderMenu({
 
       <MdsModal
         opened={reviewing}
-        position="center"
+        position="bottom"
         onMdsModalClose={() => setReviewing(false)}
       >
+        {/* role is also set by mds-modal: in the markup it avoids a hydration mismatch */}
         <div
           slot="window"
-          className="flex max-h-[85vh] w-full max-w-[40rem] flex-col gap-y-300 overflow-auto rounded-lg bg-theme-default-07-primary-background p-600"
+          role="dialog"
+          className="box-border flex max-h-[85vh] w-full max-w-[47.5rem] flex-col gap-y-300 overflow-auto rounded-t-2xl bg-theme-default-07-primary-background p-600"
         >
           <div className="flex items-center justify-between">
             <MdsText variant={"title"} typography={"h4"}>
@@ -321,7 +329,10 @@ export default function OrderMenu({
           {lines.map((line) => {
             const dish = dishes.get(line.dishId);
             return (
-              <div key={line.dishId} className="flex flex-col gap-y-200">
+              <div
+                key={line.dishId}
+                className="flex flex-col gap-y-200 border-0 border-b border-solid border-tone-neutral-08 pb-300"
+              >
                 <div className="flex items-center justify-between gap-x-400">
                   <div className="flex flex-col">
                     <MdsText className="font-semibold">{dish?.name}</MdsText>
@@ -344,7 +355,6 @@ export default function OrderMenu({
                     changeNote(line.dishId, inputText(event))
                   }
                 />
-                <MdsHr />
               </div>
             );
           })}
@@ -369,7 +379,8 @@ export default function OrderMenu({
                   Salva senza confermare
                 </MdsButton>
                 <MdsButton
-                  variant="success"
+                  variant="secondary"
+                  tone="weak"
                   disabled={saving}
                   onClick={() => save(true)}
                 >

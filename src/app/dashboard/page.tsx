@@ -1,9 +1,9 @@
 import CommandList from "@/components/command/command_list";
 import { getMyCommands } from "@/server/commands";
-import { MdsIcon, MdsText } from "@maggioli-design-system/magma-react";
+import { appTime } from "@/utils/date";
+import { MdsButton, MdsText } from "@maggioli-design-system/magma-react";
 import { getCommandsSince } from "@utils/supabase/api/command";
 import { createClient } from "@utils/supabase/server";
-import { appTime } from "@/utils/date";
 import Link from "next/link";
 
 export default async function DashboardPage() {
@@ -26,29 +26,61 @@ export default async function DashboardPage() {
   const sentToday = upcoming.filter(
     (command) =>
       command.status === "sent" &&
-      appTime(command.delivery_datetime ?? undefined).isBefore(today.add(1, "day")),
+      appTime(command.delivery_datetime ?? undefined).isBefore(
+        today.add(1, "day"),
+      ),
   );
+  // the user's commands (organized or joined) before today, latest first
+  const past = [
+    ...new Map(
+      [...(organizer ?? []), ...(participant ?? [])]
+        .filter(
+          (command) =>
+            command.delivery_datetime &&
+            appTime(command.delivery_datetime).isBefore(today),
+        )
+        .map((command) => [command.id, command]),
+    ).values(),
+  ]
+    .sort((a, b) =>
+      (b.delivery_datetime ?? "").localeCompare(a.delivery_datetime ?? ""),
+    )
+    .slice(0, 10);
 
   return (
-    <>
-      <CommandList title="Comande aperte" commands={open}></CommandList>
-      {open.length === 0 && (
-        <MdsText variant={"info"}>
-          Nessuna comanda aperta. Creane una e i colleghi la troveranno qui.
+    <div className="flex flex-col gap-y-600">
+      <header className="flex flex-col gap-y-100">
+        <MdsText variant={"title"} typography={"h2"}>
+          Comande
         </MdsText>
-      )}
-      {sentToday.length > 0 && (
-        <CommandList title="Inviate oggi" commands={sentToday}></CommandList>
-      )}
-      {organizer?.length ? <CommandList title="Le mie comande" commands={organizer}></CommandList> : <></>}
-      {participant?.length ? <CommandList title="Le comande a cui partecipo" commands={participant}></CommandList> : <></>}
+        <MdsText variant={"info"}>
+          Ognuno sceglie il suo pranzo, uno solo manda l&apos;ordine.
+        </MdsText>
+      </header>
 
-      <Link href="/dashboard/command/new" aria-label="Nuova comanda">
-        <MdsIcon
-          name="mi/outline/loupe"
-          className="absolute aspect-square w-1200 fill-justdriu-07 mobile:bottom-2000 mobile:right-400 tablet:bottom-1000 tablet:right-1000"
-        />
+      <Link href="/dashboard/command/new">
+        <MdsButton
+          className="w-full"
+          size="lg"
+          variant="secondary"
+          tone="weak"
+          icon="mi/baseline/add"
+        >
+          Nuova comanda
+        </MdsButton>
       </Link>
-    </>
+
+      <CommandList
+        title="Comande aperte"
+        commands={open}
+        empty="Nessuna comanda aperta. Creane una e i colleghi la troveranno qui."
+      />
+      {sentToday.length > 0 && (
+        <CommandList title="Inviate oggi" commands={sentToday} />
+      )}
+      {past.length > 0 && (
+        <CommandList title="Le tue comande passate" commands={past} />
+      )}
+    </div>
   );
 }

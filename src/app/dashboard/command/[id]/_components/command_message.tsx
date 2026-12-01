@@ -89,8 +89,11 @@ export default function CommandMessage({
       <MdsText variant={"title"} typography={"h4"}>
         Messaggio per il locale
       </MdsText>
-      <div className="whitespace-pre-wrap rounded-lg bg-tone-neutral-09 p-400 font-info">
-        {message}
+      {/* the message as it will look in the chat with the food provider */}
+      <div className="flex rounded-xl bg-tone-neutral-09 p-400">
+        <div className="ml-auto max-w-[32rem] whitespace-pre-wrap rounded-[14px_14px_4px_14px] bg-variant-primary-10 px-400 py-300 font-info text-variant-primary-01 shadow-sm">
+          {message}
+        </div>
       </div>
       <MdsInputSwitch
         checked={byPerson}
@@ -125,6 +128,8 @@ export default function CommandMessage({
         <div className="flex flex-wrap gap-200">
           {status === "open" ? (
             <MdsButton
+              variant="secondary"
+              tone="weak"
               icon="mi/outline/lock"
               disabled={!hasDishes || pending}
               onClick={send}

@@ -52,3 +52,21 @@
     --variant-primary: var(--justdriu);  
   }
 }
+
+/* magma secondary variant: fluorescent yellow, for the main action of a page.
+   Components use step 09 as background and 03 as text with tone="weak",
+   step 04 as background with white text with tone="strong". */
+:root,
+:root.pref-theme-dark {
+  --variant-secondary-01: 36 33 0;
+  --variant-secondary-02: 66 60 0;
+  --variant-secondary-03: 92 84 0;
+  --variant-secondary-04: 122 112 0;
+  --variant-secondary-05: 158 145 0;
+  --variant-secondary-06: 196 180 0;
+  --variant-secondary-07: 226 208 0;
+  --variant-secondary-08: 245 228 0;
+  --variant-secondary-09: 255 240 31;
+  --variant-secondary-10: 255 250 179;
+  --variant-secondary: 255 240 31;
+}
