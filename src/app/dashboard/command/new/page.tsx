@@ -145,7 +145,7 @@ export default function NewCommandPage() {
           variant="secondary"
           tone="weak"
           disabled={pending}
-          label="Apri la comanda"
+          label="Crea la comanda"
         />
         <Link href={"/dashboard"}>
           <MdsButton variant="light" type={"button"} label="Annulla" />

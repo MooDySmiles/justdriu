@@ -71,7 +71,7 @@ export default async function CommandCard({
           <MdsText variant={"info"} typography={"detail"}>
             {command.delivery_address}
             {organizer?.full_name
-              ? `, aperta da ${organizer.id === user?.id ? "te" : organizer.full_name}`
+              ? `, creata da ${organizer.id === user?.id ? "te" : organizer.full_name}`
               : ""}
           </MdsText>
         </div>
