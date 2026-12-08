@@ -1,4 +1,5 @@
-import { appTime, orderDeadline } from "@/utils/date";
+import { commandState } from "@/utils/command_state";
+import { appTime } from "@/utils/date";
 import { MdsText } from "@maggioli-design-system/magma-react";
 import { getFoodProvider } from "@utils/supabase/api/food_provider";
 import { getUserProfile } from "@utils/supabase/api/user";
@@ -44,10 +45,8 @@ export default async function CommandCard({
     : { data: null };
 
   const delivery = appTime(command.delivery_datetime ?? undefined);
-  const deadline = orderDeadline(command.delivery_datetime, command.end_hour);
-  const acceptsOrders =
-    command.status === "open" && !deadline?.isBefore(appTime());
-  const href = `/dashboard/command/${command.id}${acceptsOrders ? "/order" : ""}`;
+  const state = commandState(command);
+  const href = `/dashboard/command/${command.id}${state === "open" ? "/order" : ""}`;
 
   return (
     <Link href={href} className="text-inherit no-underline">
@@ -75,7 +74,7 @@ export default async function CommandCard({
               : ""}
           </MdsText>
         </div>
-        <CommandStatusBadge status={command.status} />
+        <CommandStatusBadge state={state} />
       </div>
     </Link>
   );
