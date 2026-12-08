@@ -141,8 +141,8 @@ export default async function CommandPage({
                   icon="mi/outline/restaurant-menu"
                   label={
                     command.menu_message
-                      ? "Rivedi il menù dal messaggio"
-                      : "Aggiorna il menù dal messaggio"
+                      ? "Rivedi menù e prezzi"
+                      : "Aggiorna menù e prezzi"
                   }
                 />
               </Link>
@@ -150,7 +150,7 @@ export default async function CommandPage({
           >
             {command.menu_message
               ? "Hai condiviso il messaggio del locale con il menù del giorno."
-              : "Il locale ha mandato il menù del giorno?"}
+              : "Il locale ha mandato il menù del giorno, o è cambiato un prezzo?"}
           </Notice>
         )
       )}

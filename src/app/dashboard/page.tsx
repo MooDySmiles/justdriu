@@ -1,5 +1,6 @@
 import CommandList from "@/components/command/command_list";
 import { getMyCommands } from "@/server/commands";
+import { commandState } from "@/utils/command_state";
 import { appTime } from "@/utils/date";
 import { MdsButton, MdsText } from "@maggioli-design-system/magma-react";
 import { getCommandsSince } from "@utils/supabase/api/command";
@@ -22,7 +23,11 @@ export default async function DashboardPage() {
     return <div>{upcomingError.message}</div>;
   }
 
-  const open = upcoming.filter((command) => command.status === "open");
+  const open = upcoming.filter((command) => commandState(command) === "open");
+  // the deadline to choose is passed, the organizer has still to send them
+  const closed = upcoming.filter(
+    (command) => commandState(command) === "closed",
+  );
   const sentToday = upcoming.filter(
     (command) =>
       command.status === "sent" &&
@@ -74,6 +79,9 @@ export default async function DashboardPage() {
         commands={open}
         empty="Nessuna comanda aperta. Creane una e i colleghi la troveranno qui."
       />
+      {closed.length > 0 && (
+        <CommandList title="Chiuse, da inviare" commands={closed} />
+      )}
       {sentToday.length > 0 && (
         <CommandList title="Inviate oggi" commands={sentToday} />
       )}

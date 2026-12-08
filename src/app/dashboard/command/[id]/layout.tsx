@@ -1,5 +1,6 @@
 import CommandStatusBadge from "@/components/command/command_status_badge";
 import FlashPopup from "@/components/flash_popup";
+import { commandState } from "@/utils/command_state";
 import { appTime, orderDeadline } from "@/utils/date";
 import { MdsIcon, MdsText } from "@maggioli-design-system/magma-react";
 import Link from "next/link";
@@ -57,7 +58,7 @@ export default async function CommandLayout({
           <MdsText variant={"title"} typography={"h3"}>
             {command.food_provider?.name ?? "Locale"}
           </MdsText>
-          <CommandStatusBadge status={command.status} />
+          <CommandStatusBadge state={commandState(command)} />
         </div>
         <MdsText variant={"info"} typography={"detail"}>
           Consegna {delivery.format("DD/MM")} alle {delivery.format("HH.mm")} ·{" "}
