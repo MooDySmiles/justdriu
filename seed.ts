@@ -84,7 +84,7 @@ const main = async () => {
   await sql.end();
 
   // la prima è la comanda di esempio: ha il messaggio del menù del giorno che il locale
-  // ha mandato il 3 novembre, quello da cui vengono i prezzi di amarcord_menu.sql
+  // ha mandato il 3 novembre
   const menuMessage = readFileSync(
     "supabase/seeds/amarcord_message.txt",
     "utf8",
