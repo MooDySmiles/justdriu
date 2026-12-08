@@ -1,4 +1,5 @@
 import CommandStatusBadge from "@/components/command/command_status_badge";
+import FlashPopup from "@/components/flash_popup";
 import { appTime, orderDeadline } from "@/utils/date";
 import { MdsIcon, MdsText } from "@maggioli-design-system/magma-react";
 import Link from "next/link";
@@ -33,6 +34,7 @@ export default async function CommandLayout({
   return (
     <div className="flex flex-col gap-y-400">
       <CommandRealtime commandId={commandId} />
+      <FlashPopup label="Ordine confermato" />
 
       <div className="flex flex-col gap-y-100">
         <Link

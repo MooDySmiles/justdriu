@@ -3,7 +3,9 @@
 import Notice from "@/components/notice";
 import { saveOrder } from "@/server/orders";
 import { formatEuro } from "@/utils/command_message";
+import { clearFlash, setFlash } from "@/utils/flash";
 import { inputText } from "@/utils/mds_input";
+import { orderMessage } from "@/utils/order_message";
 import {
   MdsBadge,
   MdsButton,
@@ -219,6 +221,10 @@ export default function OrderMenu({
 
   function save(confirmed: boolean) {
     setError(undefined);
+    // read by the summary page: the action redirects there
+    const message = confirmed ? orderMessage(lines, dishes) : undefined;
+    if (message) setFlash(message);
+    else clearFlash();
     startSaving(async () => {
       const result = await saveOrder({
         commandId,
@@ -228,7 +234,10 @@ export default function OrderMenu({
         lines,
       });
       // on success the action goes back to the command summary
-      if (result?.error) setError(result.error);
+      if (result?.error) {
+        clearFlash();
+        setError(result.error);
+      }
     });
   }
 
