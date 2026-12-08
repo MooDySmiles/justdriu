@@ -27,4 +27,5 @@ jobs:
           version: 3.4.0
 
       - run: supabase link --project-ref ${{ secrets.SUPABASE_PROJECT_ID }}
-      - run: supabase db push --remote
+      # --yes: without a terminal the CLI can't ask to confirm and stops
+      - run: supabase db push --remote --yes
