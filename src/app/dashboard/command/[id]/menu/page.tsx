@@ -7,12 +7,14 @@ import { createClient } from "@utils/supabase/server";
 import { notFound } from "next/navigation";
 import { getPageCommand } from "../_lib/data";
 import MenuImport from "./_components/menu_import";
+import MenuPrices from "./_components/menu_prices";
 
 /**
  * The organizer pastes the daily message of the food provider: prices update the menu,
  * the dishes of the day go on this command. Dishes of the day the food provider already
  * proposed in another command are recognized and added again, not created again.
  * With a message already shared the page opens on it, its dishes already read.
+ * Without a message the prices can be typed by hand, dish by dish.
  */
 export default async function MenuImportPage({
   params,
@@ -69,6 +71,13 @@ export default async function MenuImportPage({
             : "Incolla il messaggio che il locale manda su WhatsApp: trovo piatti e prezzi e ti mostro cosa cambia, da controllare prima di salvare. Quando salvi, i colleghi della comanda possono leggere il messaggio mentre scelgono."}
         </MdsText>
       </div>
+
+      {/* key: after a save the inputs start again from the saved prices */}
+      <MenuPrices
+        key={menu.map((dish) => `${dish.dish_id}:${dish.price}`).join()}
+        commandId={commandId}
+        menu={menu}
+      />
 
       <MenuImport
         commandId={commandId}
