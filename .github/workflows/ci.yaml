@@ -12,7 +12,9 @@ jobs:
 
       - uses: supabase/setup-cli@v1
         with:
-          version: latest
+          # same CLI as the supabase devDependency: other versions may read
+          # config.toml and generate types differently
+          version: 3.4.0
       
       - name: Set secrets
         run: |

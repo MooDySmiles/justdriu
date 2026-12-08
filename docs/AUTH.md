@@ -227,6 +227,12 @@ questa funzione deve essere visibile allo script di Google quindi deve essere in
 ```
 Notare che è inserito dentro `useEffect` perché bisogna avere il riferimento DOM altrimenti `window` non è definito 
 
+### Ritorno alla pagina richiesta dopo il login
+Chi apre una pagina senza essere autenticato (es. il link di una comanda condiviso da un collega, `/dashboard/command/<id>`) viene mandato su `/login?next=<percorso richiesto>` da `updateSession` (`utils/supabase/middleware.ts`).
+Dopo l'accesso `handleSignInWithGoogle` porta l'utente su quel percorso al posto della dashboard; lo stesso fa il proxy se un utente già autenticato apre `/login?next=...`.
+
+Il valore di `next` arriva dalla query string, quindi passa sempre da `safeNextPath` (`src/utils/redirect.ts`): sono accettati solo i percorsi dell'app, per tutto il resto (`https://altro-sito`, `//altro-sito`, `/login`, `/auth`...) si va su `/dashboard`, così il login non può essere usato come open redirect.
+
 ### Considerazioni e problemi noti
 Il metodo tramite l'autenticazione manuale con Goolge risulta avere un comportamento non voluto, in particolare se si è già acceduti tramite il proprio account google al browser viene effettuata la login (e iscrizione se il primo accesso) senza alcuna possibilità di cambiare utente in fase di accesso.
 

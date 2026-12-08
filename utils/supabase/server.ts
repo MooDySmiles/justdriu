@@ -1,9 +1,10 @@
 import { createServerClient } from "@supabase/ssr";
 import { cookies } from "next/headers";
 import { type Database } from "types/database";
+import { type JustDriuClient } from "./client";
 
-export function createClient() {
-  const cookieStore = cookies();
+export async function createClient(): Promise<JustDriuClient> {
+  const cookieStore = await cookies();
 
   // Create a server's supabase client with newly configured cookie,
   // which could be used to maintain user's session

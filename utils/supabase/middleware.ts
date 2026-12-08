@@ -1,5 +1,6 @@
 import { createServerClient } from "@supabase/ssr";
 import { NextResponse, type NextRequest } from "next/server";
+import { NEXT_PARAM, safeNextPath } from "@/utils/redirect";
 
 export async function updateSession(request: NextRequest) {
   let supabaseResponse = NextResponse.next({
@@ -42,22 +43,24 @@ export async function updateSession(request: NextRequest) {
     !request.nextUrl.pathname.startsWith("/login") &&
     !request.nextUrl.pathname.startsWith("/auth")
   ) {
-    // no user, potentially respond by redirecting the user to the login page
+    // no user: redirect to the login page, which brings back to the requested
+    // page after the sign-in (e.g. a command opened from a shared link)
     const url = request.nextUrl.clone();
+    const requested = `${request.nextUrl.pathname}${request.nextUrl.search}`;
     url.pathname = "/login";
+    url.search = "";
+    if (request.nextUrl.pathname !== "/")
+      url.searchParams.set(NEXT_PARAM, requested);
     return NextResponse.redirect(url);
   } else if (
     user &&
     (request.nextUrl.pathname === "/" ||
       request.nextUrl.pathname.startsWith("/login"))
   ) {
-    // user trying to navigate root path or login page when already logged, redirect to /dashboard
-    console.log(
-      "User trying to navigate root path or login page when already logged, redirecting to /dashboard",
-    );
-    const url = request.nextUrl.clone();
-    url.pathname = "/dashboard";
-    return NextResponse.redirect(url);
+    // user on the root path or on the login page when already logged: redirect
+    // to the page requested before the login, or to the dashboard
+    const next = safeNextPath(request.nextUrl.searchParams.get(NEXT_PARAM));
+    return NextResponse.redirect(new URL(next, request.nextUrl.origin));
   }
 
   // IMPORTANT: You *must* return the supabaseResponse object as it is. If you're

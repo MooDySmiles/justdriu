@@ -1,5 +1,6 @@
 "use client";
 
+import { NEXT_PARAM, safeNextPath } from "@/utils/redirect";
 import { createClient } from "@utils/supabase/client";
 import Script from "next/script";
 import { Fragment, useEffect } from "react";
@@ -19,7 +20,9 @@ async function handleSignInWithGoogle(response: GoogleOAuthCredentialResponse) {
   }
 
   console.info("Login con Google avvenuto con successo", data);
-  window.location.href = origin;
+  // back to the page requested before the login, e.g. a shared command
+  const next = new URLSearchParams(window.location.search).get(NEXT_PARAM);
+  window.location.href = safeNextPath(next);
 }
 
 export default function GoogleAuth() {

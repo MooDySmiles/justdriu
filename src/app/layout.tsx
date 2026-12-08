@@ -1,7 +1,7 @@
 import "@/styles/globals.css";
 
 import { type Metadata } from "next";
-import WebComponentsWrapper from "@/components/web_components_wrapper";
+import ClientGlobalsWrapper from "@/components/client_globals_wrapper";
 
 export const metadata: Metadata = {
   title: "Just Driù",
@@ -13,11 +13,12 @@ export default function RootLayout({
   children,
 }: Readonly<{ children: React.ReactNode }>) {
   return (
-    <html lang="it">
+    // light only, as before Magma 2: without a mode on <html> Magma follows a dark OS
+    <html lang="it" className="pref-theme-scheme-light">
       <body className="m-0 h-screen">
-        <WebComponentsWrapper>
+        <ClientGlobalsWrapper>
           <main className="h-full">{children}</main>
-        </WebComponentsWrapper>
+        </ClientGlobalsWrapper>
       </body>
     </html>
   );
