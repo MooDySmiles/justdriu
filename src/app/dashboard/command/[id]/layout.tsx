@@ -21,11 +21,13 @@ export default async function CommandLayout({
   const commandId = Number(id);
   if (!Number.isInteger(commandId)) return children;
 
-  const { data: command } = await getPageCommand(commandId);
+  const [{ data: command }, { data: orders }] = await Promise.all([
+    getPageCommand(commandId),
+    getPageOrders(commandId),
+  ]);
   // the pages show "not found"
   if (!command) return children;
 
-  const { data: orders } = await getPageOrders(commandId);
   const people = (orders ?? []).filter(
     (order) => order.order_dish.length > 0,
   ).length;
@@ -73,9 +75,9 @@ export default async function CommandLayout({
         </div>
       </div>
 
-      <CommandTabs commandId={commandId} people={people} />
-
-      {children}
+      <CommandTabs commandId={commandId} people={people}>
+        {children}
+      </CommandTabs>
     </div>
   );
 }
