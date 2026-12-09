@@ -61,13 +61,14 @@ export default async function OrderPage({
   if (menuError) throw new Error(menuError.message);
 
   // only the orders placed by the user can be edited: for another one, or one
-  // deleted in the meantime, back to the summary (the command itself exists)
+  // deleted in the meantime (also by the user, from this page: the reload that
+  // follows must not leave the menu), the menu on the personal order
   if (
     orderParam &&
     (foundOrder?.command_id !== commandId ||
       foundOrder.profile_id !== profileId)
   )
-    redirect(`/dashboard/command/${commandId}`);
+    redirect(`/dashboard/command/${commandId}/order`);
 
   const order: CommandOrder | null = foundOrder;
   const guestName = order ? order.guest_name : (guestParam ?? null);

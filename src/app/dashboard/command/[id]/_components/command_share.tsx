@@ -5,7 +5,7 @@ import { useState } from "react";
 
 /**
  * Shares the link of the command with the colleagues: who opens it lands on
- * the command, after the login when not signed in yet.
+ * the menu of the command, after the login when not signed in yet.
  */
 export default function CommandShare({
   commandId,
@@ -17,7 +17,8 @@ export default function CommandShare({
   async function share() {
     setFeedback(undefined);
     setError(undefined);
-    const url = `${window.location.origin}/dashboard/command/${commandId}`;
+    // the "Scegli" tab: who receives the link is there to choose
+    const url = `${window.location.origin}/dashboard/command/${commandId}/order`;
 
     // on a phone: the share sheet, to pick the chat with the colleagues
     if (typeof navigator.share === "function") {

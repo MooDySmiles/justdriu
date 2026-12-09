@@ -10,6 +10,7 @@ import {
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import CommandMessage from "./_components/command_message";
+import DeleteOrderButton from "./_components/delete_order_button";
 import GuestOrderForm from "./_components/guest_order_form";
 import {
   getPageCommand,
@@ -177,7 +178,7 @@ export default async function CommandPage({
                 )}
               </div>
               {/* ml-auto: wrapped under the name on a phone, it stays on the right */}
-              <div className="ml-auto flex items-center gap-x-300">
+              <div className="ml-auto flex flex-wrap items-center justify-end gap-x-300 gap-y-100">
                 {person.lines.length > 0 &&
                   (person.confirmed ? (
                     <MdsBadge variant="success">Ha scelto</MdsBadge>
@@ -185,16 +186,23 @@ export default async function CommandPage({
                     <MdsBadge variant="light">Sta scegliendo</MdsBadge>
                   ))}
                 {acceptsOrders && person.mine && (
-                  <Link
-                    href={`/dashboard/command/${command.id}/order?order=${person.id}`}
-                  >
-                    <MdsButton
-                      size="sm"
-                      tone="weak"
-                      icon="mi/outline/edit"
-                      label="Modifica"
+                  <>
+                    <Link
+                      href={`/dashboard/command/${command.id}/order?order=${person.id}`}
+                    >
+                      <MdsButton
+                        size="sm"
+                        tone="weak"
+                        icon="mi/outline/edit"
+                        label="Modifica"
+                      />
+                    </Link>
+                    <DeleteOrderButton
+                      commandId={command.id}
+                      orderId={person.id}
+                      guestName={person.guestName}
                     />
-                  </Link>
+                  </>
                 )}
               </div>
             </div>
