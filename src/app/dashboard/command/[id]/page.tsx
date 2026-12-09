@@ -43,19 +43,7 @@ export default async function CommandPage({
   if (!userId) throw new Error("Unauthorized");
   if (error) throw new Error(error.message);
 
-  if (!command) {
-    return (
-      <div className="flex flex-col gap-y-200">
-        <MdsText variant={"title"} typography={"h3"}>
-          Comanda non trovata
-        </MdsText>
-        <MdsText variant={"info"}>Potrebbe essere stata eliminata.</MdsText>
-        <Link href={"/dashboard"}>
-          <MdsButton variant="light" label="Tutte le comande" />
-        </Link>
-      </div>
-    );
-  }
+  if (!command) notFound();
 
   if (ordersError) throw new Error(ordersError.message);
   if (menuError) throw new Error(menuError.message);

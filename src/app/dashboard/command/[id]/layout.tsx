@@ -25,7 +25,7 @@ export default async function CommandLayout({
     getPageCommand(commandId),
     getPageOrders(commandId),
   ]);
-  // the pages show "not found"
+  // no header: the pages answer with the "not found" of the command
   if (!command) return children;
 
   const people = (orders ?? []).filter(
