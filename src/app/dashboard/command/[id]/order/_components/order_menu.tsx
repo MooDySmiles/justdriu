@@ -485,7 +485,8 @@ export default function OrderMenu({
             {lines.length > 0 && !viewing && (
               <>
                 <MdsButton
-                  variant="light"
+                  variant="secondary"
+                  tone="outline"
                   disabled={saving || removal.pending}
                   onClick={() => save(false)}
                   label="Salva senza confermare"
