@@ -289,10 +289,11 @@ export default function OrderMenu({
                 : "Ordine salvato, non ancora confermato."}
             </Notice>
           )}
-          {removal.error && (
-            <MdsText className="text-danger-fg">{removal.error}</MdsText>
-          )}
         </>
+      )}
+      {/* outside: it stays when the page reloads as locked after a refused deletion */}
+      {removal.error && (
+        <MdsText className="text-danger-fg">{removal.error}</MdsText>
       )}
 
       <MdsInput

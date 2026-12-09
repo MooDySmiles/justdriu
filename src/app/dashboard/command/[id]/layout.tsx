@@ -36,7 +36,10 @@ export default async function CommandLayout({
 
   return (
     <div className="flex flex-col gap-y-400">
-      <CommandRealtime commandId={commandId} />
+      <CommandRealtime
+        commandId={commandId}
+        deadline={deadline?.toISOString()}
+      />
       <FlashPopup label="Ordine confermato" />
 
       <div className="flex flex-col gap-y-100">

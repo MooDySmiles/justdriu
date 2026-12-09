@@ -61,7 +61,8 @@ export type DeleteOrderInput = z.infer<typeof deleteOrderSchema>;
  */
 export async function deleteOrder(
   input: DeleteOrderInput,
-): Promise<{ error: string }> {
+  /** `closed`: the command no longer accepts changes, the page on screen is out of date */
+): Promise<{ error: string; closed?: boolean }> {
   const parsed = deleteOrderSchema.safeParse(input);
   if (!parsed.success) return { error: "Ordine non valido" };
   const { commandId, orderId } = parsed.data;
@@ -83,6 +84,7 @@ export async function deleteOrder(
       return {
         error:
           "L'ordine non si può più eliminare: la comanda è già stata inviata o le scelte sono chiuse.",
+        closed: true,
       };
   }
 

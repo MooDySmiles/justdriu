@@ -4,6 +4,7 @@ import ConfirmDialog from "@/components/confirm_dialog";
 import { deleteOrder } from "@/server/orders";
 import { clearFlash } from "@/utils/flash";
 import { MdsButton, MdsText } from "@maggioli-design-system/magma-react";
+import { useRouter } from "next/navigation";
 import { useState, useTransition } from "react";
 
 /**
@@ -26,6 +27,7 @@ export function useDeleteOrder({
   const [confirming, setConfirming] = useState(false);
   const [error, setError] = useState<string>();
   const [pending, startTransition] = useTransition();
+  const router = useRouter();
 
   function remove() {
     setConfirming(false);
@@ -35,7 +37,11 @@ export function useDeleteOrder({
     startTransition(async () => {
       // on success the action goes back to the command summary
       const result = await deleteOrder({ commandId, orderId });
-      if (result?.error) setError(result.error);
+      if (!result?.error) return;
+      setError(result.error);
+      // the page was opened before the command closed: read it again, so it
+      // shows the closed state and no longer offers the deletion
+      if (result.closed) router.refresh();
     });
   }
 
