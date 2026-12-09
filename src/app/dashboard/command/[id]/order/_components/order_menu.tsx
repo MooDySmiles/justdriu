@@ -265,7 +265,16 @@ export default function OrderMenu({
     });
   // a confirmed order left as it is: the review only shows it, nothing to save
   const viewing = initialConfirmed && !changed;
-  const title = guestName ? `Ordine di ${guestName}` : "Il tuo ordine";
+  const title = guestName ? `Ordine di ${guestName}` : "Il mio ordine";
+  // where the choice stands, next to the title of the order
+  const state = viewing
+    ? ({ variant: "success", label: "Confermato" } as const)
+    : orderId === null
+      ? ({ variant: "light", label: "Non salvato" } as const)
+      : changed
+        ? ({ variant: "warning", label: "Modifiche da salvare" } as const)
+        : ({ variant: "info", label: "Da confermare" } as const);
+  const stateBadge = <MdsBadge variant={state.variant}>{state.label}</MdsBadge>;
 
   return (
     <div className="flex flex-col gap-y-400">
@@ -379,7 +388,10 @@ export default function OrderMenu({
         // stays on top of the menu while scrolling, like the tabs
         <div className="sticky bottom-0 z-10 -mx-400 flex items-center justify-between gap-x-400 bg-surface-overlay px-400 py-300 shadow-md-up tablet:bottom-200 tablet:rounded-md">
           <div className="flex flex-col">
-            <MdsText className="font-semibold">{title}</MdsText>
+            <div className="flex flex-wrap items-center gap-x-200 gap-y-50">
+              <MdsText className="font-semibold">{title}</MdsText>
+              {stateBadge}
+            </div>
             <MdsText variant={"info"} typography={"detail"}>
               {count === 0
                 ? "Nessun piatto"
@@ -409,9 +421,12 @@ export default function OrderMenu({
           className="box-border flex max-h-[85vh] w-full max-w-[47.5rem] flex-col gap-y-300 overflow-auto rounded-t-lg bg-surface-overlay p-600"
         >
           <div className="flex items-center justify-between">
-            <MdsText variant={"title"} typography={"h4"}>
-              {title}
-            </MdsText>
+            <div className="flex flex-wrap items-center gap-x-300 gap-y-50">
+              <MdsText variant={"title"} typography={"h4"}>
+                {title}
+              </MdsText>
+              {stateBadge}
+            </div>
             <MdsButton
               variant="light"
               size="sm"
