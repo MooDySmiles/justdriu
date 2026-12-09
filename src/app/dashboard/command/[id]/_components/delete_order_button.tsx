@@ -50,7 +50,7 @@ export function useDeleteOrder({
     error,
     label: guestName
       ? `Elimina l'ordine di ${guestName}`
-      : "Elimina il tuo ordine",
+      : "Elimina il mio ordine",
     ask: () => {
       setError(undefined);
       setConfirming(true);
@@ -61,7 +61,7 @@ export function useDeleteOrder({
         title={
           guestName
             ? `Eliminare l'ordine di ${guestName}?`
-            : "Eliminare il tuo ordine?"
+            : "Eliminare il mio ordine?"
         }
         confirmLabel="Elimina l'ordine"
         destructive
