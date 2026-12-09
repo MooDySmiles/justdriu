@@ -379,7 +379,8 @@ export default function OrderMenu({
           </div>
           <MdsButton
             onClick={() => setReviewing(true)}
-            label="Rivedi e conferma"
+            // already confirmed: the review now changes the order
+            label={initialConfirmed ? "Modifica" : "Rivedi e conferma"}
           />
         </div>
       )}
