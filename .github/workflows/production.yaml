@@ -6,8 +6,18 @@ on:
       - main
   workflow_dispatch:
 
+# one deploy at a time, in the order of the pushes: never cancel a running migration
+concurrency:
+  group: production
+  cancel-in-progress: false
+
 jobs:
+  build:
+    uses: ./.github/workflows/next.yaml
+    secrets: inherit
+
   deploy:
+    needs: build
     runs-on: ubuntu-latest
 
     env:
