@@ -159,7 +159,12 @@ export default function OrderMenu({
   const [reviewing, setReviewing] = useState(false);
   const [error, setError] = useState<string>();
   const [saving, startSaving] = useTransition();
-  const removal = useDeleteOrder({ commandId, orderId, guestName });
+  const removal = useDeleteOrder({
+    commandId,
+    orderId,
+    guestName,
+    from: "menu",
+  });
 
   const dishes = useMemo(
     () => new Map(menu.map((dish) => [dish.dish_id, dish])),

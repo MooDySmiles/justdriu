@@ -17,8 +17,11 @@ export function useDeleteOrder({
   commandId,
   orderId,
   guestName,
+  from,
 }: Readonly<{
   commandId: number;
+  /** the page with the button: the user stays there after the deletion */
+  from: "summary" | "menu";
   /** null while the order is not saved yet: nothing to delete */
   orderId: number | null;
   /** the guest the order is for, null for the personal order */
@@ -35,8 +38,8 @@ export function useDeleteOrder({
     // no "order confirmed" message left by a save that did not complete
     clearFlash();
     startTransition(async () => {
-      // on success the action goes back to the command summary
-      const result = await deleteOrder({ commandId, orderId });
+      // on success the action reloads the page the user is on
+      const result = await deleteOrder({ commandId, orderId, from });
       if (!result?.error) return;
       setError(result.error);
       // the page was opened before the command closed: read it again, so it
@@ -85,7 +88,12 @@ export default function DeleteOrderButton({
   orderId: number;
   guestName: string | null;
 }>) {
-  const removal = useDeleteOrder({ commandId, orderId, guestName });
+  const removal = useDeleteOrder({
+    commandId,
+    orderId,
+    guestName,
+    from: "summary",
+  });
 
   return (
     <>

@@ -99,5 +99,5 @@ export function deleteOrder(
     .delete()
     .eq("id", orderId)
     .eq("command_id", commandId)
-    .select("id");
+    .select("id, guest_name");
 }

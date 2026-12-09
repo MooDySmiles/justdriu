@@ -59,14 +59,16 @@ export async function saveOrder(
 const deleteOrderSchema = z.object({
   commandId: z.number().int().positive(),
   orderId: z.number().int().positive(),
+  /** the page the deletion is asked from, where the user stays */
+  from: z.enum(["summary", "menu"]),
 });
 
 export type DeleteOrderInput = z.infer<typeof deleteOrderSchema>;
 
 /**
- * Deletes an order of the current user (their own or one for a guest) and goes
- * back to the command summary. The database allows it only until the deadline
- * of the command, and not once the command is sent.
+ * Deletes an order of the current user (their own or one for a guest) and
+ * stays on the page it was asked from. The database allows it only until the
+ * deadline of the command, and not once the command is sent.
  */
 export async function deleteOrder(
   input: DeleteOrderInput,
@@ -74,7 +76,7 @@ export async function deleteOrder(
 ): Promise<{ error: string; closed?: boolean }> {
   const parsed = deleteOrderSchema.safeParse(input);
   if (!parsed.success) return { error: "Ordine non valido" };
-  const { commandId, orderId } = parsed.data;
+  const { commandId, orderId, from } = parsed.data;
 
   const client = await createClient();
   const { data: deleted, error } = await deleteOrderQuery(
@@ -98,6 +100,14 @@ export async function deleteOrder(
   }
 
   const commandPath = `/dashboard/command/${commandId}`;
-  revalidatePath(commandPath);
-  redirect(commandPath);
+  // summary and menu both show the order
+  revalidatePath(commandPath, "layout");
+  if (from === "summary") redirect(commandPath);
+  // the menu, empty again: for the same guest, when the order was for one
+  const guest = deleted[0]?.guest_name;
+  redirect(
+    guest
+      ? `${commandPath}/order?guest=${encodeURIComponent(guest)}`
+      : `${commandPath}/order`,
+  );
 }
