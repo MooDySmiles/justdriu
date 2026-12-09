@@ -10,6 +10,7 @@ import {
   type MessageHeader,
   type MessageOrder,
 } from "@/utils/command_message";
+import ConfirmDialog from "@/components/confirm_dialog";
 import {
   MdsButton,
   MdsInputSwitch,
@@ -41,6 +42,8 @@ export default function CommandMessage({
   const [feedback, setFeedback] = useState<string>();
   const [error, setError] = useState<string>();
   const [pending, startTransition] = useTransition();
+  // the action waiting for a confirmation in the dialog
+  const [confirming, setConfirming] = useState<"send" | "remove">();
 
   const message = buildCommandMessage(header, orders, byPerson);
   const hasDishes = orders.length > 0;
@@ -65,20 +68,15 @@ export default function CommandMessage({
   }
 
   function send() {
-    if (
-      unconfirmed > 0 &&
-      !confirm(
-        `${unconfirmed} ${unconfirmed === 1 ? "collega non ha" : "colleghi non hanno"} ancora confermato. Bloccare comunque le scelte?`,
-      )
-    )
-      return;
-    run(() => markCommandSent(commandId));
+    if (unconfirmed > 0) setConfirming("send");
+    else run(() => markCommandSent(commandId));
   }
 
-  function remove() {
-    if (!confirm("Eliminare la comanda e tutte le scelte dei colleghi?"))
-      return;
-    run(() => removeCommand(commandId));
+  function confirmed() {
+    const action = confirming;
+    setConfirming(undefined);
+    if (action === "send") run(() => markCommandSent(commandId));
+    if (action === "remove") run(() => removeCommand(commandId));
   }
 
   return (
@@ -141,7 +139,7 @@ export default function CommandMessage({
           variant="error"
           tone="weak"
           disabled={pending}
-          onClick={remove}
+          onClick={() => setConfirming("remove")}
           label="Elimina comanda"
         />
       </div>
@@ -152,6 +150,28 @@ export default function CommandMessage({
         </MdsText>
       )}
       {error && <MdsText className="text-danger-fg">{error}</MdsText>}
+
+      <ConfirmDialog
+        opened={confirming === "send"}
+        title="Bloccare comunque le scelte?"
+        confirmLabel="Blocca le scelte"
+        onConfirm={confirmed}
+        onCancel={() => setConfirming(undefined)}
+      >
+        {unconfirmed === 1
+          ? "1 collega non ha ancora confermato."
+          : `${unconfirmed} colleghi non hanno ancora confermato.`}
+      </ConfirmDialog>
+      <ConfirmDialog
+        opened={confirming === "remove"}
+        title="Eliminare la comanda?"
+        confirmLabel="Elimina comanda"
+        destructive
+        onConfirm={confirmed}
+        onCancel={() => setConfirming(undefined)}
+      >
+        Vengono eliminate anche tutte le scelte dei colleghi.
+      </ConfirmDialog>
     </section>
   );
 }
