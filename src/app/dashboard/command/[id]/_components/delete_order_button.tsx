@@ -1,0 +1,104 @@
+"use client";
+
+import ConfirmDialog from "@/components/confirm_dialog";
+import { deleteOrder } from "@/server/orders";
+import { clearFlash } from "@/utils/flash";
+import { MdsButton, MdsText } from "@maggioli-design-system/magma-react";
+import { useState, useTransition } from "react";
+
+/**
+ * Deletion of an order of the user (their own or one for a guest), confirmed
+ * in a dialog. `ask` opens the dialog, `dialog` goes in the page outside any
+ * other modal. To offer only while the command accepts orders: after the
+ * deadline the database refuses anyway.
+ */
+export function useDeleteOrder({
+  commandId,
+  orderId,
+  guestName,
+}: Readonly<{
+  commandId: number;
+  /** null while the order is not saved yet: nothing to delete */
+  orderId: number | null;
+  /** the guest the order is for, null for the personal order */
+  guestName: string | null;
+}>) {
+  const [confirming, setConfirming] = useState(false);
+  const [error, setError] = useState<string>();
+  const [pending, startTransition] = useTransition();
+
+  function remove() {
+    setConfirming(false);
+    if (orderId === null) return;
+    // no "order confirmed" message left by a save that did not complete
+    clearFlash();
+    startTransition(async () => {
+      // on success the action goes back to the command summary
+      const result = await deleteOrder({ commandId, orderId });
+      if (result?.error) setError(result.error);
+    });
+  }
+
+  return {
+    pending,
+    error,
+    label: guestName
+      ? `Elimina l'ordine di ${guestName}`
+      : "Elimina il tuo ordine",
+    ask: () => {
+      setError(undefined);
+      setConfirming(true);
+    },
+    dialog: (
+      <ConfirmDialog
+        opened={confirming}
+        title={
+          guestName
+            ? `Eliminare l'ordine di ${guestName}?`
+            : "Eliminare il tuo ordine?"
+        }
+        confirmLabel="Elimina l'ordine"
+        destructive
+        onConfirm={remove}
+        onCancel={() => setConfirming(false)}
+      >
+        I piatti scelti vengono tolti dalla comanda. Finché la comanda è aperta
+        si può ordinare di nuovo.
+      </ConfirmDialog>
+    ),
+  };
+}
+
+/** "Elimina" button of an order in the command summary, with its confirmation */
+export default function DeleteOrderButton({
+  commandId,
+  orderId,
+  guestName,
+}: Readonly<{
+  commandId: number;
+  orderId: number;
+  guestName: string | null;
+}>) {
+  const removal = useDeleteOrder({ commandId, orderId, guestName });
+
+  return (
+    <>
+      <MdsButton
+        size="sm"
+        variant="error"
+        tone="weak"
+        icon="mi/outline/delete"
+        disabled={removal.pending}
+        onClick={removal.ask}
+        label="Elimina"
+        aria-label={removal.label}
+      />
+      {removal.error && (
+        <MdsText typography={"detail"} className="w-full text-danger-fg">
+          {removal.error}
+        </MdsText>
+      )}
+      {removal.dialog}
+    </>
+  );
+}

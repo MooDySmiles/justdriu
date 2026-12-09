@@ -83,3 +83,21 @@ export function saveOrder(
     p_guest_name: order.guestName,
   });
 }
+
+/**
+ * Deletes an order with its dishes. Row level security lets through only the
+ * orders placed by the user, while the command accepts orders: the others are
+ * left in place, and the returned list is empty.
+ */
+export function deleteOrder(
+  client: JustDriuClient,
+  commandId: number,
+  orderId: number,
+) {
+  return client
+    .from("order")
+    .delete()
+    .eq("id", orderId)
+    .eq("command_id", commandId)
+    .select("id");
+}

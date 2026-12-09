@@ -16,6 +16,7 @@ import {
 import { type OrderLine } from "@utils/supabase/api/order";
 import { useMemo, useState, useTransition } from "react";
 import { type Functions } from "types/database-functions";
+import { useDeleteOrder } from "../../_components/delete_order_button";
 
 type MenuDish = Functions<"menu">[number];
 
@@ -158,6 +159,7 @@ export default function OrderMenu({
   const [reviewing, setReviewing] = useState(false);
   const [error, setError] = useState<string>();
   const [saving, startSaving] = useTransition();
+  const removal = useDeleteOrder({ commandId, orderId, guestName });
 
   const dishes = useMemo(
     () => new Map(menu.map((dish) => [dish.dish_id, dish])),
@@ -267,11 +269,28 @@ export default function OrderMenu({
               Stai ordinando per <strong>{guestName}</strong>.
             </Notice>
           )}
-          {initialConfirmed && (
-            <Notice>
-              Hai già confermato: puoi cambiare le scelte finché la comanda è
-              aperta.
+          {/* a saved order can be deleted as it is, without emptying it first */}
+          {orderId !== null && (
+            <Notice
+              action={
+                <MdsButton
+                  size="sm"
+                  variant="error"
+                  tone="weak"
+                  icon="mi/outline/delete"
+                  disabled={saving || removal.pending}
+                  onClick={removal.ask}
+                  label="Elimina l'ordine"
+                />
+              }
+            >
+              {initialConfirmed
+                ? "Hai già confermato: puoi cambiare le scelte finché la comanda è aperta."
+                : "Ordine salvato, non ancora confermato."}
             </Notice>
+          )}
+          {removal.error && (
+            <MdsText className="text-danger-fg">{removal.error}</MdsText>
           )}
         </>
       )}
@@ -388,10 +407,7 @@ export default function OrderMenu({
           </div>
 
           {lines.length === 0 && (
-            <MdsText variant={"info"}>
-              Non hai scelto nulla.
-              {hadDishes ? " Salvando, l'ordine viene eliminato." : ""}
-            </MdsText>
+            <MdsText variant={"info"}>Non hai scelto nulla.</MdsText>
           )}
 
           {lines.map((line) => {
@@ -437,31 +453,37 @@ export default function OrderMenu({
           </div>
 
           <div className="flex flex-wrap justify-end gap-200">
-            {lines.length > 0 ? (
+            {/* the confirmation opens in place of this window, not over it */}
+            {orderId !== null && (
+              <MdsButton
+                className="mr-auto"
+                variant="error"
+                tone="weak"
+                icon="mi/outline/delete"
+                disabled={saving || removal.pending}
+                onClick={() => {
+                  setReviewing(false);
+                  removal.ask();
+                }}
+                label="Elimina l'ordine"
+              />
+            )}
+            {lines.length > 0 && (
               <>
                 <MdsButton
                   variant="light"
-                  disabled={saving}
+                  disabled={saving || removal.pending}
                   onClick={() => save(false)}
                   label="Salva senza confermare"
                 />
                 <MdsButton
                   variant="secondary"
                   tone="weak"
-                  disabled={saving}
+                  disabled={saving || removal.pending}
                   onClick={() => save(true)}
                   label="Ho scelto, conferma"
                 />
               </>
-            ) : (
-              hadDishes && (
-                <MdsButton
-                  variant="error"
-                  disabled={saving}
-                  onClick={() => save(false)}
-                  label="Elimina l'ordine"
-                />
-              )
             )}
           </div>
           <MdsText variant={"info"} typography={"detail"}>
@@ -470,6 +492,8 @@ export default function OrderMenu({
           {error && <MdsText className="text-danger-fg">{error}</MdsText>}
         </div>
       </MdsModal>
+
+      {removal.dialog}
     </div>
   );
 }

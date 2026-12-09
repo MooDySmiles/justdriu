@@ -1,6 +1,10 @@
 "use server";
 
-import { saveOrder as saveOrderQuery } from "@utils/supabase/api/order";
+import {
+  deleteOrder as deleteOrderQuery,
+  getOrder,
+  saveOrder as saveOrderQuery,
+} from "@utils/supabase/api/order";
 import { createClient } from "@utils/supabase/server";
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
@@ -39,6 +43,50 @@ export async function saveOrder(
   if (error) return { error: error.message };
 
   const commandPath = `/dashboard/command/${parsed.data.commandId}`;
+  revalidatePath(commandPath);
+  redirect(commandPath);
+}
+
+const deleteOrderSchema = z.object({
+  commandId: z.number().int().positive(),
+  orderId: z.number().int().positive(),
+});
+
+export type DeleteOrderInput = z.infer<typeof deleteOrderSchema>;
+
+/**
+ * Deletes an order of the current user (their own or one for a guest) and goes
+ * back to the command summary. The database allows it only until the deadline
+ * of the command, and not once the command is sent.
+ */
+export async function deleteOrder(
+  input: DeleteOrderInput,
+): Promise<{ error: string }> {
+  const parsed = deleteOrderSchema.safeParse(input);
+  if (!parsed.success) return { error: "Ordine non valido" };
+  const { commandId, orderId } = parsed.data;
+
+  const client = await createClient();
+  const { data: deleted, error } = await deleteOrderQuery(
+    client,
+    commandId,
+    orderId,
+  );
+  if (error) return { error: error.message };
+
+  // nothing deleted: either the order is already gone (deleted from another
+  // tab), and that is fine, or row level security refused
+  if (deleted.length === 0) {
+    const { data: order, error: orderError } = await getOrder(client, orderId);
+    if (orderError) return { error: orderError.message };
+    if (order)
+      return {
+        error:
+          "L'ordine non si può più eliminare: la comanda è già stata inviata o le scelte sono chiuse.",
+      };
+  }
+
+  const commandPath = `/dashboard/command/${commandId}`;
   revalidatePath(commandPath);
   redirect(commandPath);
 }
