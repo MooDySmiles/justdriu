@@ -3,10 +3,12 @@ name: Test Nextjs build
 on:
   push:
     branches:
-      - main
       - dev
   pull_request:
   workflow_dispatch:
+  # on main the build runs as the first job of the production workflow, which
+  # deploys only if it passes
+  workflow_call:
 
 jobs:
   build:
