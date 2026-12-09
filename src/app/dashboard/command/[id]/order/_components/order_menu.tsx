@@ -256,6 +256,15 @@ export default function OrderMenu({
     0,
   );
   const hadDishes = initialLines.length > 0;
+  // the choices differ from the saved ones, whatever their order
+  const changed =
+    lines.length !== initialLines.length ||
+    lines.some((line) => {
+      const saved = initialLines.find((l) => l.dishId === line.dishId);
+      return saved?.quantity !== line.quantity || saved.note !== line.note;
+    });
+  // a confirmed order left as it is: the review only shows it, nothing to save
+  const viewing = initialConfirmed && !changed;
   const title = guestName ? `Ordine di ${guestName}` : "Il tuo ordine";
 
   return (
@@ -379,8 +388,7 @@ export default function OrderMenu({
           </div>
           <MdsButton
             onClick={() => setReviewing(true)}
-            // already confirmed: the review now changes the order
-            label={initialConfirmed ? "Modifica" : "Rivedi e conferma"}
+            label={viewing ? "Visualizza ordine" : "Rivedi e conferma"}
           />
         </div>
       )}
@@ -470,7 +478,7 @@ export default function OrderMenu({
                 label="Elimina l'ordine"
               />
             )}
-            {lines.length > 0 && (
+            {lines.length > 0 && !viewing && (
               <>
                 <MdsButton
                   variant="light"
@@ -489,7 +497,9 @@ export default function OrderMenu({
             )}
           </div>
           <MdsText variant={"info"} typography={"detail"}>
-            Confermando, chi ha creato la comanda vede che hai finito.
+            {viewing
+              ? "Ordine confermato. Cambia un piatto o una nota per salvarlo di nuovo."
+              : "Confermando, chi ha creato la comanda vede che hai finito."}
           </MdsText>
           {error && <MdsText className="text-danger-fg">{error}</MdsText>}
         </div>
