@@ -22,12 +22,15 @@ export function getCommandsSince(client: JustDriuClient, since: string) {
 }
 
 /**
- * @returns the command with name and address of its food provider
+ * @returns the command with name and address of its food provider and the name of
+ * who created it (`organizer_profile`)
  */
 export function getCommandWithProvider(client: JustDriuClient, id: number) {
   return client
     .from("command")
-    .select("*, food_provider (name, address)")
+    .select(
+      "*, food_provider (name, address), organizer_profile:profile!order_organizer_fkey (full_name)",
+    )
     .eq("id", id)
     .maybeSingle();
 }

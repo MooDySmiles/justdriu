@@ -1,15 +1,13 @@
 import { appTime, orderDeadline } from "@/utils/date";
-import { getMenu } from "@utils/supabase/api/menu";
 import {
   getMyOrder,
   getOrder,
   type CommandOrder,
 } from "@utils/supabase/api/order";
-import { getUserProfile } from "@utils/supabase/api/user";
 import { createClient } from "@utils/supabase/server";
 import { notFound } from "next/navigation";
 import ProviderMessage from "../_components/provider_message";
-import { getPageCommand } from "../_lib/data";
+import { getPageCommand, getPageMenu, getPageUserId } from "../_lib/data";
 import OrderMenu from "./_components/order_menu";
 
 /**
@@ -29,33 +27,49 @@ export default async function OrderPage({
   const commandId = Number(id);
   if (!Number.isInteger(commandId)) notFound();
 
+  const guestParam = guest?.trim().substring(0, 40);
   const client = await createClient();
+  const userId = getPageUserId();
 
-  const { data: user } = await getUserProfile(client);
+  // the order to edit: the one of the link, none for a new guest, else the personal one
+  const requestedOrder = orderParam
+    ? getOrder(client, Number(orderParam)).then(({ data }) => data)
+    : guestParam
+      ? null
+      : userId.then(async (profileId) =>
+          profileId
+            ? (await getMyOrder(client, commandId, profileId)).data
+            : null,
+        );
 
-  if (!user) throw new Error("Unauthorized");
+  const [
+    profileId,
+    { data: command, error },
+    // the menu of the food provider plus the dishes of the day of this command
+    { data: menu, error: menuError },
+    foundOrder,
+  ] = await Promise.all([
+    userId,
+    getPageCommand(commandId),
+    getPageMenu(commandId),
+    requestedOrder,
+  ]);
 
-  const { data: command, error } = await getPageCommand(commandId);
-
+  if (!profileId) throw new Error("Unauthorized");
   if (error) throw new Error(error.message);
   if (!command?.food_provider_id) notFound();
+  if (menuError) throw new Error(menuError.message);
 
-  let order: CommandOrder | null = null;
-  let guestName: string | null = null;
+  // only the orders placed by the user can be edited
+  if (
+    orderParam &&
+    (foundOrder?.command_id !== commandId ||
+      foundOrder.profile_id !== profileId)
+  )
+    notFound();
 
-  if (orderParam) {
-    const { data } = await getOrder(client, Number(orderParam));
-    // only the orders placed by the user can be edited
-    if (data?.command_id !== commandId || data.profile_id !== user.id)
-      notFound();
-    order = data;
-    guestName = data.guest_name;
-  } else if (guest?.trim()) {
-    guestName = guest.trim().substring(0, 40);
-  } else {
-    const { data } = await getMyOrder(client, commandId, user.id);
-    order = data;
-  }
+  const order: CommandOrder | null = foundOrder;
+  const guestName = order ? order.guest_name : (guestParam ?? null);
 
   const deadline = orderDeadline(command.delivery_datetime, command.end_hour);
 
@@ -65,21 +79,8 @@ export default async function OrderPage({
   else if (deadline?.isBefore(appTime()))
     lockedReason = `Le scelte si sono chiuse alle ${deadline.format("HH:mm")}.`;
 
-  // the menu of the food provider plus the dishes of the day of this command
-  const { data: menu, error: menuError } = await getMenu(
-    client,
-    command.food_provider_id,
-    commandId,
-  );
-
-  if (menuError) throw new Error(menuError.message);
-
   // who shared the message of the food provider: the organizer
-  const isOrganizer = command.organizer === user.id;
-  const organizer =
-    command.menu_message && command.organizer && !isOrganizer
-      ? (await getUserProfile(client, command.organizer)).data
-      : null;
+  const isOrganizer = command.organizer === profileId;
 
   return (
     <>
@@ -90,7 +91,8 @@ export default async function OrderPage({
           sharedBy={
             isOrganizer
               ? "te"
-              : (organizer?.full_name ?? "chi ha creato la comanda")
+              : (command.organizer_profile?.full_name ??
+                "chi ha creato la comanda")
           }
         />
       )}

@@ -26,6 +26,18 @@ export async function getUserProfile(
     .throwOnError();
 }
 
+/**
+ * The id of the signed-in user, read from the access token: the token is verified
+ * against the signing keys of the project, cached, so with asymmetric keys no request
+ * leaves the server. With a symmetric secret it asks the Auth server, like `getUser()`.
+ *
+ * @returns null without a valid session
+ */
+export async function getUserId(client: JustDriuClient) {
+  const { data } = await client.auth.getClaims();
+  return data?.claims.sub ?? null;
+}
+
 export async function updateUserProfile(
   client: JustDriuClient,
   data: TablesUpdate<"profile">,
