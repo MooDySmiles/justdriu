@@ -1,11 +1,13 @@
 import Notice from "@/components/notice";
 import { appTime } from "@/utils/date";
 import { MdsText } from "@maggioli-design-system/magma-react";
-import { getDayDishes, getMenu } from "@utils/supabase/api/menu";
-import { getUserProfile } from "@utils/supabase/api/user";
-import { createClient } from "@utils/supabase/server";
 import { notFound } from "next/navigation";
-import { getPageCommand } from "../_lib/data";
+import {
+  getPageCommand,
+  getPageDayDishes,
+  getPageMenu,
+  getPageUserId,
+} from "../_lib/data";
 import MenuImport from "./_components/menu_import";
 import MenuPrices from "./_components/menu_prices";
 
@@ -25,32 +27,29 @@ export default async function MenuImportPage({
   const commandId = Number(id);
   if (!Number.isInteger(commandId)) notFound();
 
-  const client = await createClient();
+  const [
+    userId,
+    { data: command, error },
+    { data: menu, error: menuError },
+    { data: dayDishes, error: dayDishesError },
+  ] = await Promise.all([
+    getPageUserId(),
+    getPageCommand(commandId),
+    getPageMenu(commandId),
+    getPageDayDishes(commandId),
+  ]);
 
-  const { data: user } = await getUserProfile(client);
-
-  if (!user) throw new Error("Unauthorized");
-
-  const { data: command, error } = await getPageCommand(commandId);
-
+  if (!userId) throw new Error("Unauthorized");
   if (error) throw new Error(error.message);
   if (!command?.food_provider_id) notFound();
 
-  if (command.organizer !== user.id || command.status !== "open") {
+  if (command.organizer !== userId || command.status !== "open") {
     return (
       <Notice>
         Solo chi ha creato la comanda può aggiornare il menù, finché è aperta.
       </Notice>
     );
   }
-
-  const [
-    { data: menu, error: menuError },
-    { data: dayDishes, error: dayDishesError },
-  ] = await Promise.all([
-    getMenu(client, command.food_provider_id, commandId),
-    getDayDishes(client, command.food_provider_id),
-  ]);
 
   if (menuError) throw new Error(menuError.message);
   if (dayDishesError) throw new Error(dayDishesError.message);

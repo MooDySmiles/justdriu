@@ -21,11 +21,13 @@ export default async function CommandLayout({
   const commandId = Number(id);
   if (!Number.isInteger(commandId)) return children;
 
-  const { data: command } = await getPageCommand(commandId);
-  // the pages show "not found"
+  const [{ data: command }, { data: orders }] = await Promise.all([
+    getPageCommand(commandId),
+    getPageOrders(commandId),
+  ]);
+  // no header: the pages answer with the "not found" of the command
   if (!command) return children;
 
-  const { data: orders } = await getPageOrders(commandId);
   const people = (orders ?? []).filter(
     (order) => order.order_dish.length > 0,
   ).length;
@@ -34,7 +36,10 @@ export default async function CommandLayout({
 
   return (
     <div className="flex flex-col gap-y-400">
-      <CommandRealtime commandId={commandId} />
+      <CommandRealtime
+        commandId={commandId}
+        deadline={deadline?.toISOString()}
+      />
       <FlashPopup label="Ordine confermato" />
 
       <div className="flex flex-col gap-y-100">
@@ -73,9 +78,9 @@ export default async function CommandLayout({
         </div>
       </div>
 
-      <CommandTabs commandId={commandId} people={people} />
-
-      {children}
+      <CommandTabs commandId={commandId} people={people}>
+        {children}
+      </CommandTabs>
     </div>
   );
 }

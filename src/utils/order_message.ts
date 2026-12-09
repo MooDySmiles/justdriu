@@ -30,7 +30,7 @@ const RULES: Rule[] = [
     text: "QWghIG9nZ2kgdnVvaSBmYXJlIGlsIHRlbWVyYXJpby4=",
   },
   {
-    name: ["aW5zYWxhdA==", "c2FsYWQ="],
+    type: ["aW5zYWxhdA==", "c2FsYWQ="],
     symbol: "8J+llw==",
     text: "Q29udGludWEgY29zaSBjb24gbGEgZGlldGEg8J+YiSE=",
   },

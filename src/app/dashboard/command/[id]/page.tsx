@@ -7,14 +7,17 @@ import {
   MdsButton,
   MdsText,
 } from "@maggioli-design-system/magma-react";
-import { getMenu } from "@utils/supabase/api/menu";
-import { getUserProfile } from "@utils/supabase/api/user";
-import { createClient } from "@utils/supabase/server";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import CommandMessage from "./_components/command_message";
+import DeleteOrderButton from "./_components/delete_order_button";
 import GuestOrderForm from "./_components/guest_order_form";
-import { getPageCommand, getPageOrders } from "./_lib/data";
+import {
+  getPageCommand,
+  getPageMenu,
+  getPageOrders,
+  getPageUserId,
+} from "./_lib/data";
 
 /** "Riepilogo" tab: who ordered what, the message for the food provider */
 export default async function CommandPage({
@@ -26,51 +29,31 @@ export default async function CommandPage({
   const commandId = Number(id);
   if (!Number.isInteger(commandId)) notFound();
 
-  const client = await createClient();
-
-  const { data: user } = await getUserProfile(client);
-
-  if (!user) throw new Error("Unauthorized");
-
-  const { data: command, error } = await getPageCommand(commandId);
-
-  if (error) throw new Error(error.message);
-
-  if (!command) {
-    return (
-      <div className="flex flex-col gap-y-200">
-        <MdsText variant={"title"} typography={"h3"}>
-          Comanda non trovata
-        </MdsText>
-        <MdsText variant={"info"}>Potrebbe essere stata eliminata.</MdsText>
-        <Link href={"/dashboard"}>
-          <MdsButton variant="light" label="Tutte le comande" />
-        </Link>
-      </div>
-    );
-  }
-
-  const organizer =
-    command.organizer && command.organizer !== user.id
-      ? (await getUserProfile(client, command.organizer)).data
-      : user;
-
   const [
+    userId,
+    { data: command, error },
     { data: orders, error: ordersError },
     { data: menu, error: menuError },
   ] = await Promise.all([
+    getPageUserId(),
+    getPageCommand(commandId),
     getPageOrders(commandId),
-    // with the dishes of the day of this command, at the price of that day
-    getMenu(client, command.food_provider_id ?? 0, commandId),
+    getPageMenu(commandId),
   ]);
+
+  if (!userId) throw new Error("Unauthorized");
+  if (error) throw new Error(error.message);
+
+  if (!command) notFound();
 
   if (ordersError) throw new Error(ordersError.message);
   if (menuError) throw new Error(menuError.message);
 
   const dishes = new Map(menu.map((dish) => [dish.dish_id, dish]));
   const isOpen = command.status === "open";
-  const isOrganizer = command.organizer === user.id;
-  const organizerName = organizer?.full_name ?? "Il coordinatore";
+  const isOrganizer = command.organizer === userId;
+  const organizerName =
+    command.organizer_profile?.full_name ?? "Il coordinatore";
   const deadline = orderDeadline(command.delivery_datetime, command.end_hour);
   const deadlinePassed = !!deadline && deadline.isBefore(appTime());
   // choices can change until the command is sent and the deadline is not passed
@@ -89,7 +72,7 @@ export default async function CommandPage({
     });
     return {
       id: order.id,
-      mine: order.profile_id === user.id,
+      mine: order.profile_id === userId,
       guestName: order.guest_name,
       name: order.guest_name ?? order.profile?.full_name ?? "Un collega",
       addedBy: order.profile?.full_name ?? "un collega",
@@ -195,7 +178,7 @@ export default async function CommandPage({
                 )}
               </div>
               {/* ml-auto: wrapped under the name on a phone, it stays on the right */}
-              <div className="ml-auto flex items-center gap-x-300">
+              <div className="ml-auto flex flex-wrap items-center justify-end gap-x-300 gap-y-100">
                 {person.lines.length > 0 &&
                   (person.confirmed ? (
                     <MdsBadge variant="success">Ha scelto</MdsBadge>
@@ -203,16 +186,23 @@ export default async function CommandPage({
                     <MdsBadge variant="light">Sta scegliendo</MdsBadge>
                   ))}
                 {acceptsOrders && person.mine && (
-                  <Link
-                    href={`/dashboard/command/${command.id}/order?order=${person.id}`}
-                  >
-                    <MdsButton
-                      size="sm"
-                      tone="weak"
-                      icon="mi/outline/edit"
-                      label="Modifica"
+                  <>
+                    <Link
+                      href={`/dashboard/command/${command.id}/order?order=${person.id}`}
+                    >
+                      <MdsButton
+                        size="sm"
+                        tone="weak"
+                        icon="mi/outline/edit"
+                        label="Modifica"
+                      />
+                    </Link>
+                    <DeleteOrderButton
+                      commandId={command.id}
+                      orderId={person.id}
+                      guestName={person.guestName}
                     />
-                  </Link>
+                  </>
                 )}
               </div>
             </div>
@@ -264,7 +254,7 @@ export default async function CommandPage({
           header={{
             deliveryTime: delivery.format("HH.mm"),
             deliveryAddress: command.delivery_address ?? "",
-            contactName: organizer?.full_name ?? "",
+            contactName: command.organizer_profile?.full_name ?? "",
             contactPhone: command.contact_phone ?? "",
             paymentMethod: command.payment_method,
           }}
