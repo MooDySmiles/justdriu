@@ -388,6 +388,8 @@ export default function OrderMenu({
           </div>
           <MdsButton
             onClick={() => setReviewing(true)}
+            // lighter while it only shows the order: nothing waits to be saved
+            tone={viewing ? "weak" : "strong"}
             label={viewing ? "Visualizza ordine" : "Rivedi e conferma"}
           />
         </div>
