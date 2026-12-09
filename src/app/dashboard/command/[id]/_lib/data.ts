@@ -1,5 +1,5 @@
 import { getCommandWithProvider } from "@utils/supabase/api/command";
-import { getDayDishes, getMenu } from "@utils/supabase/api/menu";
+import { getCommandMenu, getDayDishes } from "@utils/supabase/api/menu";
 import { getCommandOrders } from "@utils/supabase/api/order";
 import { getUserId } from "@utils/supabase/api/user";
 import { createClient } from "@utils/supabase/server";
@@ -28,14 +28,12 @@ export const getPageOrders = cache(async (commandId: number) => {
 
 /**
  * Menu of the food provider of the command, with the dishes of the day of this
- * command at the price of that day. It starts as soon as the command is read.
+ * command at the price of that day. It doesn't wait for the command: the
+ * database finds the food provider by itself.
  */
 export const getPageMenu = cache(async (commandId: number) => {
-  const [client, { data: command }] = await Promise.all([
-    createClient(),
-    getPageCommand(commandId),
-  ]);
-  return getMenu(client, command?.food_provider_id ?? 0, commandId);
+  const client = await createClient();
+  return getCommandMenu(client, commandId);
 });
 
 /** Dishes of the day the food provider of the command already proposed */

@@ -247,6 +247,11 @@ isOneToOne: false
         isOneToOne: false
         isSetofReturn: true
       } },
+"command_menu":
+{ Args: { "command_id": number }; Returns: {
+              "daily": boolean,"description": string,"dish_id": number,"name": string,"price": number,"type": string,"type_id": number
+            }[]
+                           },
 "day_dishes":
 { Args: { "food_provider_id": number }; Returns: {
               "description": string,"dish_id": number,"last_on": string,"name": string,"price": number

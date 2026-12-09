@@ -14,6 +14,17 @@ export async function getMenu(
 }
 
 /**
+ * The menu of the food provider of a command, with the dishes of the day of that
+ * command: the same rows as `getMenu`, without knowing the food provider first.
+ */
+export async function getCommandMenu(
+  client: JustDriuClient,
+  command_id: number,
+) {
+  return client.rpc("command_menu", { command_id });
+}
+
+/**
  * The dishes of the day the food provider already proposed in a command, one per name,
  * with the price and the day of the last time: the menu import adds them to a command again.
  */
