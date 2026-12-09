@@ -235,11 +235,14 @@ export default function OrderMenu({
         confirmed,
         lines,
       });
-      // on success the action goes back to the command summary
       if (result?.error) {
         clearFlash();
         setError(result.error);
+        return;
       }
+      // confirmed: the action goes back to the command summary. Saved without
+      // confirming: the menu stays, on the saved order, with the review closed
+      setReviewing(false);
     });
   }
 

@@ -29,8 +29,9 @@ const saveOrderSchema = z.object({
 export type SaveOrderInput = z.infer<typeof saveOrderSchema>;
 
 /**
- * Saves the dishes chosen by the current user (or by a guest added by them)
- * and goes back to the command summary.
+ * Saves the dishes chosen by the current user (or by a guest added by them).
+ * Confirming goes back to the command summary; saving without confirming stays
+ * on the menu, to go on choosing.
  */
 export async function saveOrder(
   input: SaveOrderInput,
@@ -39,12 +40,20 @@ export async function saveOrder(
   if (!parsed.success) return { error: "Ordine non valido" };
 
   const client = await createClient();
-  const { error } = await saveOrderQuery(client, parsed.data);
+  const { data: orderId, error } = await saveOrderQuery(client, parsed.data);
   if (error) return { error: error.message };
 
   const commandPath = `/dashboard/command/${parsed.data.commandId}`;
-  revalidatePath(commandPath);
-  redirect(commandPath);
+  // summary and menu both show the order
+  revalidatePath(commandPath, "layout");
+  // without dishes the order is deleted (no id): nothing left to go on with.
+  // The menu is opened on the saved order, so that saving again changes it
+  // and does not add another one (an order for a guest has no other link)
+  redirect(
+    parsed.data.confirmed || orderId === null
+      ? commandPath
+      : `${commandPath}/order?order=${orderId}`,
+  );
 }
 
 const deleteOrderSchema = z.object({
