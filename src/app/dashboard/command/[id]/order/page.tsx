@@ -5,7 +5,7 @@ import {
   type CommandOrder,
 } from "@utils/supabase/api/order";
 import { createClient } from "@utils/supabase/server";
-import { notFound } from "next/navigation";
+import { notFound, redirect } from "next/navigation";
 import ProviderMessage from "../_components/provider_message";
 import { getPageCommand, getPageMenu, getPageUserId } from "../_lib/data";
 import OrderMenu from "./_components/order_menu";
@@ -60,13 +60,14 @@ export default async function OrderPage({
   if (!command?.food_provider_id) notFound();
   if (menuError) throw new Error(menuError.message);
 
-  // only the orders placed by the user can be edited
+  // only the orders placed by the user can be edited: for another one, or one
+  // deleted in the meantime, back to the summary (the command itself exists)
   if (
     orderParam &&
     (foundOrder?.command_id !== commandId ||
       foundOrder.profile_id !== profileId)
   )
-    notFound();
+    redirect(`/dashboard/command/${commandId}`);
 
   const order: CommandOrder | null = foundOrder;
   const guestName = order ? order.guest_name : (guestParam ?? null);
